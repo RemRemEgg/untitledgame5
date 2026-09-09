@@ -44,9 +44,9 @@ static func quick_setup(effect_id: int, pos: Vector3) -> Node3D:
 	return vfx
 
 
-static func add_vfx_to_world(vfx: Node3D, pos: Vector3) -> void:
-	Game.world.visuals.add_child(vfx)
-	vfx.global_position = pos
+static func add_vfx_to_world(vfx_: Node3D, pos: Vector3) -> void:
+	Game.world.visuals.add_child(vfx_)
+	vfx_.global_position = pos
 
 
 static func setup_particle(particle: GPUParticles3D) -> void:
@@ -54,14 +54,42 @@ static func setup_particle(particle: GPUParticles3D) -> void:
 	particle.emitting = true
 
 
+static var latest: Node3D
+static func get_latest_vfx() -> Node3D:
+	return latest
+
+static var latest_dynamic: DynamicVFX
+static func get_latest_dynamic_vfx() -> DynamicVFX:
+	return latest_dynamic
+
+
+static func spawn_remote_dynamic(type: int, data: Array[Variant], sub_type: int, sub_data: Array[Variant]) -> void:
+	Network.dynamic_vfx_sync.rpc(type, data, sub_type, sub_data)
+
+
+static func spawn_local_dynamic(type: int, data: Array[Variant], sub_type: int, sub_data: Array[Variant]) -> DynamicVFX:
+	var vfx: DynamicVFX
+	
+	match type:
+		DynamicVFX.PLAYER_FOLLOW: vfx = DynamicVFX.PlayerFollowVFX.new()
+		DynamicVFX.PLAYER_FACING: vfx = DynamicVFX.PlayerFacingVFX.new()
+	
+	add_vfx_to_world(vfx, Vector3())
+	vfx._setup(data, sub_type, sub_data)
+	latest_dynamic = vfx
+	Console.print(&"hello i am dvfx at %s" % vfx.get_path())
+	return vfx
+
+
+
 ## Spawns a vfx for everyone
-static func spawn(effect_id: int, pos: Vector3, data: Array = []) -> void:
+static func spawn_remote(effect_id: int, pos: Vector3, data: Array = []) -> void:
 	Network.vfx_sync.rpc(effect_id, pos, data)
 
 
 ## Spawns a vfx for this player
 static func spawn_local(effect_id: int, pos: Vector3, data: Array) -> Node3D:
-	var vfx: Node3D = null
+	var vfx: Node3D
 	match effect_id:
 		
 		PARTICLE_GENERIC, PARTICLE_BURST:
@@ -126,4 +154,5 @@ static func spawn_local(effect_id: int, pos: Vector3, data: Array) -> Node3D:
 			setup_particle(vfx)
 			vfx.scale *= data[0]
 	
+	latest = vfx
 	return vfx

@@ -90,6 +90,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+pivot_offset_ratio = Vector2(0.5, 0.1)
 theme_override_styles/panel = SubResource("StyleBoxFlat_y4850")
 
 [node name="content" type="MarginContainer" parent="." unique_id=822583490]

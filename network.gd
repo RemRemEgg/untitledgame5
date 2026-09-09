@@ -422,6 +422,11 @@ func vfx_sync(effect_id: int, pos: Vector3, data: Array) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
+func dynamic_vfx_sync(type: int, data: Array[Variant], sub_type: int, sub_data: Array[Variant]) -> void:
+	VFXHandler.spawn_local_dynamic(type, data, sub_type, sub_data)
+
+
+@rpc("any_peer", "call_local", "reliable")
 func field_sync(field_id: int, trans: Transform3D, scale: float, duration: float, strength: float) -> void:
 	FieldHandler.spawn_local(field_id, trans, scale, duration, strength)
 
@@ -433,7 +438,6 @@ func field_sync(field_id: int, trans: Transform3D, scale: float, duration: float
 
 @rpc("any_peer", "call_local", "reliable")
 func move_object(path: NodePath, pos: Vector3) -> void: # spacial warp
-	print("warp %s to %s" % [path, pos])
 	var node: Node3D = get_tree().root.get_node(path) as Node3D
 	if node: node.global_position = pos
 

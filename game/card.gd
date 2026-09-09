@@ -677,390 +677,398 @@ static func register_all_cards() -> void:
 	)
 	#endregion
 
-
-	#region deck magic
-	register_card(&"BLIN", &"Blood Infusion", &"A prick of the finger should suffice",
-		DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.add(cd.player.max_health, -15)
-			cd.mult(cd.player.magic_cd, 0.85)
-			cd.add(cd.player.magic_potency, 0.5)
-
-	)
-
-	register_card(&"MEDT", &"Meditate", &"Let go or be dragged",
-		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true;
-			cd.add(cd.player.max_health, 15)
-			cd.mult(cd.selected_spell.cooldown, 0.85)
-			cd.add(cd.selected_spell.potency, 0.3)
-	)
-
-	register_card(&"BOTM", &"Blessing of the Monk", &"",
-		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], ALL(NOT(&"BOTM"),NOT(&"BOTW"),NOT(&"BOTN"),&"MEDT"),
-		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true
-			cd.add(cd.player.max_health, 30)
-			cd.mult(cd.player.magic_potency, 1.75)
-			cd.add(cd.selected_spell.max_charges,1)
-	)
-
-	register_card(&"BOTW", &"Blessing of the Wizard", &"",
-		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], ALL(NOT(&"BOTM"),NOT(&"BOTW"),NOT(&"BOTN"),&"MEDT"),
-		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_potency, 1.25)
-			cd.mult(cd.player.magic_cd, .75)
-	)
-
-	register_card(&"BOTN", &"Blessing of the Necromancer", &"[i]breath of the nild[/i]",
-		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], ALL(NOT(&"BOTM"),NOT(&"BOTW"),NOT(&"BOTN"),&"MEDT"),
-		func card(cd:CardData) -> void:
-			cd.add(cd.player.max_health, -30)
-			cd.mult(cd.player.magic_potency, 1.5)
-			cd.mult(cd.player.magic_cd, 0.75)
-	)
-
-	register_card(&"MASO", &"Masochist", &"",
-		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.1, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
-		func card(cd:CardData) -> void:
-			cd.add(cd.player.magic_cd, 0.3)
-			cd.add_effect(&"Taking damage decreases magic cd", true, cd.player.damage_hook,
-				func effect(ed:EventHook.EventData) -> void:
-					var amo := ed.damage.amount / ed.player.health
-					cd.player.magic_cd.mult_temp(1.0 / (amo * ed.mult + 1.0), 4.0, ed.mult)
-			)
-	)
-
-	register_card(&"APRN", &"Apprentice", &"",
-		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
-		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_cd, 0.75)
-	)
-
-	register_card(&"MAGE", &"Mage", &"",
-		DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"APRN"),
-		func card(cd:CardData) -> void:
-			cd.add(cd.player.magic_potency, 0.5)
-			cd.add(cd.player.max_health, 50)
-	)
-
-	register_card(&"SORC", &"Sorcerer", &"",
-		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"MAGE", NOT(&"WRLK")),
-		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_potency, 0.6)
-			cd.add_effect(&"Chain casting has a 50% chance to not consume charges", true, cd.player.spell_hook,
-				func effect(ed:EventHook.EventData) -> void:
-					if ed.is_chain && randf() > 0.5: ed.spell.cast(ed.player, true)
-			)
-	)
-
-	register_card(&"WRLK", &"Warlock", &"",
-		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"MAGE", NOT(&"SORC")),
-		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_cd, 0.5)
-			cd.add(cd.player.magic_potency, 1.5)
-			cd.add_effect(&"Casting costs 30% current hp", false, cd.player.spell_hook,
-				func effect(ed:EventHook.EventData) -> void:
-					ed.player.health *= 0.7
-			)
-	)
-
-	register_card(&"MCHN", &"Mythical Chains", &"",
-		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"MAGE"),
-		func card(cd:CardData) -> void:
-			cd.add_description(&"Slightly lower chain casting window", false)
-			cd.add_effect(&"Remove delay between chain casts", true, cd.player.spell_hook,
-				func effect(ed:EventHook.EventData) -> void:
-					if ed.is_chain: ed.player.magic_timer = 0.5
-			)
-	)
-
-	register_card(&"FSRD", &"Fast Reader", &"",
-		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true
-			cd.mult(cd.selected_spell.cooldown, 0.7)
-			cd.mult(cd.selected_spell.potency, 0.9)
-	)
-
-	register_card(&"BDUP", &"Buildup", &"",
-		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true
-			cd.add(cd.selected_spell.potency, 0.5)
-			cd.add(cd.selected_spell.cooldown, 0.2)
-	)
-
-	register_card(&"FOCS", &"Focus", &"",
-		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true
-			cd.add(cd.selected_spell.potency, 1.0)
-			cd.add(cd.selected_spell.cooldown, 0.5)
-	)
-
-	register_card(&"QKCS", &"Quick Cast", &"",
-		DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
-		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true
-			cd.add(cd.selected_spell.max_charges, 1.0)
-			cd.mult(cd.selected_spell.potency, 0.75)
-	)
-
-	register_card(&"DNSE", &"Condense", &"[i]condesnse![/i]",
-		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
-		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true
-			cd.mult(cd.selected_spell.max_charges, 0.0)
-			cd.add(cd.selected_spell.potency, 2.0)
-			cd.add(cd.selected_spell.cooldown, 1.0)
-	)
-
-	register_card(&"BMAW", &"Blood Magic", &"Alchemical wizardry!",
-		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
-		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_cd, 0.75)
-			cd.add(cd.player.max_health, -25)
-	)
-
-	register_card(&"TRNS", &"Transmutation", &"",
-		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
-		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true
-			cd.add(cd.selected_spell.max_charges, 2.0)
-			cd.mult(cd.gun.clip_size, 0.5)
-	)
-	#endregion
-
-
-	#region deck spell
-	#register_card(&"PLAT", &"Platform", &"",
+#
+	##region deck magic
+	#register_card(&"BLIN", &"Blood Infusion", &"A prick of the finger should suffice",
+		#DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.add(cd.player.max_health, -15)
+			#cd.mult(cd.player.magic_cd, 0.85)
+			#cd.add(cd.player.magic_potency, 0.5)
+#
+	#)
+#
+	#register_card(&"MEDT", &"Meditate", &"Let go or be dragged",
+		#DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.use_spell_selection = true;
+			#cd.add(cd.player.max_health, 15)
+			#cd.mult(cd.selected_spell.cooldown, 0.85)
+			#cd.add(cd.selected_spell.potency, 0.3)
+	#)
+#
+	#register_card(&"BOTM", &"Blessing of the Monk", &"",
+		#DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], ALL(NOT(&"BOTM"),NOT(&"BOTW"),NOT(&"BOTN"),&"MEDT"),
+		#func card(cd:CardData) -> void:
+			#cd.use_spell_selection = true
+			#cd.add(cd.player.max_health, 30)
+			#cd.mult(cd.player.magic_potency, 1.75)
+			#cd.add(cd.selected_spell.max_charges,1)
+	#)
+#
+	#register_card(&"BOTW", &"Blessing of the Wizard", &"",
+		#DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], ALL(NOT(&"BOTM"),NOT(&"BOTW"),NOT(&"BOTN"),&"MEDT"),
+		#func card(cd:CardData) -> void:
+			#cd.mult(cd.player.magic_potency, 1.25)
+			#cd.mult(cd.player.magic_cd, .75)
+	#)
+#
+	#register_card(&"BOTN", &"Blessing of the Necromancer", &"[i]breath of the nild[/i]",
+		#DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], ALL(NOT(&"BOTM"),NOT(&"BOTW"),NOT(&"BOTN"),&"MEDT"),
+		#func card(cd:CardData) -> void:
+			#cd.add(cd.player.max_health, -30)
+			#cd.mult(cd.player.magic_potency, 1.5)
+			#cd.mult(cd.player.magic_cd, 0.75)
+	#)
+#
+	#register_card(&"MASO", &"Masochist", &"",
+		#DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.1, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+		#func card(cd:CardData) -> void:
+			#cd.add(cd.player.magic_cd, 0.3)
+			#cd.add_effect(&"Taking damage decreases magic cd", true, cd.player.damage_hook,
+				#func effect(ed:EventHook.EventData) -> void:
+					#var amo := ed.damage.amount / ed.player.health
+					#cd.player.magic_cd.mult_temp(1.0 / (amo * ed.mult + 1.0), 4.0, ed.mult)
+			#)
+	#)
+#
+	#register_card(&"APRN", &"Apprentice", &"",
+		#DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+		#func card(cd:CardData) -> void:
+			#cd.mult(cd.player.magic_cd, 0.75)
+	#)
+#
+	#register_card(&"MAGE", &"Mage", &"",
+		#DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"APRN"),
+		#func card(cd:CardData) -> void:
+			#cd.add(cd.player.magic_potency, 0.5)
+			#cd.add(cd.player.max_health, 50)
+	#)
+#
+	#register_card(&"SORC", &"Sorcerer", &"",
+		#DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"MAGE", NOT(&"WRLK")),
+		#func card(cd:CardData) -> void:
+			#cd.mult(cd.player.magic_potency, 0.6)
+			#cd.add_effect(&"Chain casting has a 50% chance to not consume charges", true, cd.player.spell_hook,
+				#func effect(ed:EventHook.EventData) -> void:
+					##if ed.is_chain && randf() > 0.5: ed.spell.cast(ed.player, true) TODO
+					#pass
+			#)
+	#)
+#
+	#register_card(&"WRLK", &"Warlock", &"",
+		#DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"MAGE", NOT(&"SORC")),
+		#func card(cd:CardData) -> void:
+			#cd.mult(cd.player.magic_cd, 0.5)
+			#cd.add(cd.player.magic_potency, 1.5)
+			#cd.add_effect(&"Casting costs 30% current hp", false, cd.player.spell_hook,
+				#func effect(ed:EventHook.EventData) -> void:
+					#ed.player.health *= 0.7
+			#)
+	#)
+#
+	#register_card(&"MCHN", &"Mythical Chains", &"",
+		#DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"MAGE"),
+		#func card(cd:CardData) -> void:
+			#cd.add_description(&"Slightly lower chain casting window", false)
+			#cd.add_effect(&"Remove delay between chain casts", true, cd.player.spell_hook,
+				#func effect(ed:EventHook.EventData) -> void:
+					#if ed.is_chain: ed.player.magic_timer = 0.5
+			#)
+	#)
+#
+	#register_card(&"FSRD", &"Fast Reader", &"",
+		#DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.use_spell_selection = true
+			#cd.mult(cd.selected_spell.cooldown, 0.7)
+			#cd.mult(cd.selected_spell.potency, 0.9)
+	#)
+#
+	#register_card(&"BDUP", &"Buildup", &"",
+		#DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.use_spell_selection = true
+			#cd.add(cd.selected_spell.potency, 0.5)
+			#cd.add(cd.selected_spell.cooldown, 0.2)
+	#)
+#
+	#register_card(&"FOCS", &"Focus", &"",
+		#DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.use_spell_selection = true
+			#cd.add(cd.selected_spell.potency, 1.0)
+			#cd.add(cd.selected_spell.cooldown, 0.5)
+	#)
+#
+	#register_card(&"QKCS", &"Quick Cast", &"",
+		#DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+		#func card(cd:CardData) -> void:
+			#cd.use_spell_selection = true
+			#cd.add(cd.selected_spell.max_charges, 1.0)
+			#cd.mult(cd.selected_spell.potency, 0.75)
+	#)
+#
+	#register_card(&"DNSE", &"Condense", &"[i]condesnse![/i]",
+		#DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+		#func card(cd:CardData) -> void:
+			#cd.use_spell_selection = true
+			#cd.mult(cd.selected_spell.max_charges, 0.0)
+			#cd.add(cd.selected_spell.potency, 2.0)
+			#cd.add(cd.selected_spell.cooldown, 1.0)
+	#)
+#
+	#register_card(&"BMAW", &"Blood Magic", &"Alchemical wizardry!",
+		#DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+		#func card(cd:CardData) -> void:
+			#cd.mult(cd.player.magic_cd, 0.75)
+			#cd.add(cd.player.max_health, -25)
+	#)
+#
+	#register_card(&"TRNS", &"Transmutation", &"",
+		#DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+		#func card(cd:CardData) -> void:
+			#cd.use_spell_selection = true
+			#cd.add(cd.selected_spell.max_charges, 2.0)
+			#cd.mult(cd.gun.clip_size, 0.5)
+	#)
+	##endregion
+#
+#
+	##region deck spell
+	##register_card(&"PLAT", &"Platform", &"",
+		##DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 1.0, 0.0, 0.0, 0.0, 0.0], null,
+		##func card(cd:CardData) -> void:
+			##cd.add_spell_cast_effect(&"[Spell] Places a platorm below you", true,
+				##func effect(ed:EventHook.EventData) -> void:
+					##ed.player.jumps = ed.player.max_jumps.value_int
+					##for x in (1.0+ed.multi*2.0): for z in (1.0+ed.multi*2.0):
+						##Network.spawn_levelbody.rpc(ed.player.global_position + Vector3(x-ed.multi, -1.5, z-ed.multi),
+						##LevelBody.Type.BREAKABLE, true)
+			##)
+	##)
+#
+	#register_card(&"WALL", &"Wall", &"[i]thunk.[/i]",
 		#DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 1.0, 0.0, 0.0, 0.0, 0.0], null,
 		#func card(cd:CardData) -> void:
-			#cd.add_spell_cast_effect(&"[Spell] Places a platorm below you", true,
+			#cd.add(cd.selected_spell.cooldown, 0.25)
+			#cd.add_spell_cast_effect(&"[Spell] [Instant] Places a wall infront of you", true,
 				#func effect(ed:EventHook.EventData) -> void:
-					#ed.player.jumps = ed.player.max_jumps.value_int
-					#for x in (1.0+ed.multi*2.0): for z in (1.0+ed.multi*2.0):
-						#Network.spawn_levelbody.rpc(ed.player.global_position + Vector3(x-ed.multi, -1.5, z-ed.multi),
+					#var trans := ed.player.camera.global_transform
+					#var mi := roundi(ed.mult * 2.25)
+					#trans.basis.x *= -1.0 # ???
+					#trans.basis.y *= -1.0 # parts of matrix are inverted?
+					#for x in (1.0+mi*2.0): for y in (1.0+mi*2.0):
+						#Network.spawn_levelbody.rpc(trans.origin + (Vector3(x-mi, y-mi, -4.0) * trans.basis),
 						#LevelBody.Type.BREAKABLE, true)
 			#)
 	#)
-
-	register_card(&"WALL", &"Wall", &"[i]thunk.[/i]",
-		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 1.0, 0.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 0.25)
-			cd.add_spell_cast_effect(&"[Spell] [Instant] Places a wall infront of you", true,
-				func effect(ed:EventHook.EventData) -> void:
-					var trans := ed.player.camera.global_transform
-					var mi := roundi(ed.mult * 2.25)
-					trans.basis.x *= -1.0 # ???
-					trans.basis.y *= -1.0 # parts of matrix are inverted?
-					for x in (1.0+mi*2.0): for y in (1.0+mi*2.0):
-						Network.spawn_levelbody.rpc(trans.origin + (Vector3(x-mi, y-mi, -4.0) * trans.basis),
-						LevelBody.Type.BREAKABLE, true)
-			)
-	)
-
-	register_card(&"SNRE", &"Snare", &"",
-		DECK_SPELL, RARITY_RARE, STYLE_BASIC, [1.0, 0.0, 0.0, 0.0, 0.0, 1.0], null,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 1)
-			cd.add_spell_cast_effect(&"[Spell] [Instant] Trap nearby enemies in blocks", true,
-				func effect(ed:EventHook.EventData) -> void:
-					for player in Game.world.get_aoe_players(ed.player.global_position, ed.mult * 4.0 + 4.0, [ed.player]):
-						Network.snare_player.rpc_id(player.uuid, ed.multi)
-			)
-	)
-
-	register_card(&"WIND", &"Windwalker", &"",
-		DECK_SPELL, RARITY_RARE, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 2.0)
-			cd.add_spell_cast_effect(&"[Spell] [Instant] Increased agility for a short time", true,
-				func effect(ed:EventHook.EventData) -> void:
-					ed.player.speed.mult_temp(1.3, 3.0, ed.mult)
-					ed.player.accel.mult_temp(1.3, 3.0, ed.mult)
-					ed.player.jump.mult_temp(1.3, 3.0, ed.mult)
-			)
-	)
-
-	register_card(&"INSK", &"Ironskin", &"",
-		DECK_SPELL, RARITY_EPIC, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], DRAW_ONCE,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 4.0)
-			cd.add_spell_cast_effect(&"[Spell] [Instant] Increased armor density and regen for a short time", true,
-				func effect(ed:EventHook.EventData) -> void:
-					var p := ed.player.armor / ed.player.armor_density.value
-					ed.player.armor_density.mult_temp(2.0, 4.0, ed.mult)
-					ed.player.armor_regen.mult_temp(2.0, 4.0, ed.mult)
-					ed.player.armor = p * ed.player.armor_density.value
-			)
-	)
-
-	#register_card(&"PULT", &"Magipult", &"",
-		#DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
+#
+	#register_card(&"SNRE", &"Snare", &"",
+		#DECK_SPELL, RARITY_RARE, STYLE_BASIC, [1.0, 0.0, 0.0, 0.0, 0.0, 1.0], null,
 		#func card(cd:CardData) -> void:
-			#cd.add(cd.selected_spell.cooldown, 0.75)
-			#cd.add_spell_cast_effect(&"[Spell] Launch yourself forward", true,
+			#cd.add(cd.selected_spell.cooldown, 1)
+			#cd.add_spell_cast_effect(&"[Spell] [Instant] Trap nearby enemies in blocks", true,
 				#func effect(ed:EventHook.EventData) -> void:
-					#var vel := ed.player.velocity
-					#ed.player.velocity = -ed.player.camera.global_basis.z * 96.0 * ed.mult
-					#vel += ed.player.velocity * ed.player.get_dash_power() * ed.mult * (3 / 100.0)
-					#ed.player.move_and_slide()
-					#ed.player.velocity = vel
+					#for player in Game.world.get_aoe_players(ed.player.global_position, ed.mult * 4.0 + 4.0, [ed.player]):
+						#Network.snare_player.rpc_id(player.uuid, ed.multi)
 			#)
 	#)
-
+#
+	#register_card(&"WIND", &"Windwalker", &"",
+		#DECK_SPELL, RARITY_RARE, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.add(cd.selected_spell.cooldown, 2.0)
+			#cd.add_spell_cast_effect(&"[Spell] [Instant] Increased agility for a short time", true,
+				#func effect(ed:EventHook.EventData) -> void:
+					#ed.player.speed.mult_temp(1.3, 3.0, ed.mult)
+					#ed.player.accel.mult_temp(1.3, 3.0, ed.mult)
+					#ed.player.jump.mult_temp(1.3, 3.0, ed.mult)
+			#)
+	#)
+#
+	#register_card(&"INSK", &"Ironskin", &"",
+		#DECK_SPELL, RARITY_EPIC, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+		#func card(cd:CardData) -> void:
+			#cd.add(cd.selected_spell.cooldown, 4.0)
+			#cd.add_spell_cast_effect(&"[Spell] [Instant] Increased armor density and regen for a short time", true,
+				#func effect(ed:EventHook.EventData) -> void:
+					#var p := ed.player.armor / ed.player.armor_density.value
+					#ed.player.armor_density.mult_temp(2.0, 4.0, ed.mult)
+					#ed.player.armor_regen.mult_temp(2.0, 4.0, ed.mult)
+					#ed.player.armor = p * ed.player.armor_density.value
+			#)
+	#)
+#
+	##register_card(&"PULT", &"Magipult", &"",
+		##DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
+		##func card(cd:CardData) -> void:
+			##cd.add(cd.selected_spell.cooldown, 0.75)
+			##cd.add_spell_cast_effect(&"[Spell] Launch yourself forward", true,
+				##func effect(ed:EventHook.EventData) -> void:
+					##var vel := ed.player.velocity
+					##ed.player.velocity = -ed.player.camera.global_basis.z * 96.0 * ed.mult
+					##vel += ed.player.velocity * ed.player.get_dash_power() * ed.mult * (3 / 100.0)
+					##ed.player.move_and_slide()
+					##ed.player.velocity = vel
+			##)
+	##)
+#
+	register_card(&"DBGS", &"Debug Spell", &"im debuggin it",
+		DECK_SPELL, RARITY_EPIC, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
+		func card(cd:CardData) -> void:
+			cd.add_spell(&"[Spell] [Instant] Fix one bug", true, SpellsList.DebugSpell.new())
+			cd.add_description(&"Create ten more", false)
+			cd.mult(cd.selected_spell.cooldown, 0.25, false)
+	)
 	register_card(&"WARP", &"Warp", &"woosh!",
 		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
 		func card(cd:CardData) -> void:
 			cd.add(cd.selected_spell.cooldown, 0.5)
-			cd.add_spell_cast_effect(&"[Spell] [Instant] Teleport forward", true,
-				func effect(ed:EventHook.EventData) -> void:
-					var vel := ed.player.velocity
-					ed.player.velocity = -ed.player.camera.global_basis.z * 48.0 * ed.mult
-					ed.player.move_and_collide(ed.player.velocity)
-					ed.player.velocity = vel
-			)
+			cd.add_spell(&"[Spell] [Instant] Teleport forward", true, SpellsList.WarpSpell.new())
 	)
-
-	#register_card(&"FIRE", &"Fireball", &"i cast. . . $sFIREBALL$d!",
+	register_card(&"BKHL", &"Blackhole", &"so attractive",
+		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
+		func card(cd:CardData) -> void:
+			cd.add(cd.selected_spell.cooldown, 0.5)
+			cd.add_spell(&"[Spell] [Held] do the thingy", true, SpellsList.GravitySpell.new())
+	)
+#
+	##register_card(&"FIRE", &"Fireball", &"i cast. . . $sFIREBALL$d!",
+		##DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
+		##func card(cd:CardData) -> void:
+			##cd.add(cd.selected_spell.cooldown, 0.75)
+			##cd.add_spell_cast_effect(&"[Spell] [Projectile] Cast many small fireballs", true,
+				##func effect(ed:EventHook.EventData) -> void:
+					##var rt := ed.mult ** 0.4
+					##for i in (rt * 2.5)+1:
+						##var trans := Util.trans_inaccuracy(ed.player.camera.global_transform, 0.1 + rt*0.1)
+						##AltProjHandler.spawn(AltProjHandler.FIREBALL, trans, Vector3(0, 0, -30 * rt), ed.player)
+			##)
+	##)
+#
+	#register_card(&"SRGF", &"Super Reverse-Gravity", &"",
 		#DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
 		#func card(cd:CardData) -> void:
-			#cd.add(cd.selected_spell.cooldown, 0.75)
-			#cd.add_spell_cast_effect(&"[Spell] [Projectile] Cast many small fireballs", true,
+			#cd.add(cd.selected_spell.cooldown, 0.25)
+			#cd.add_spell_cast_effect(&"[Spell] [Field] Spawn an upwards-gravity field", true,
 				#func effect(ed:EventHook.EventData) -> void:
-					#var rt := ed.mult ** 0.4
-					#for i in (rt * 2.5)+1:
-						#var trans := Util.trans_inaccuracy(ed.player.camera.global_transform, 0.1 + rt*0.1)
-						#AltProjHandler.spawn(AltProjHandler.FIREBALL, trans, Vector3(0, 0, -30 * rt), ed.player)
+					#var trans := Transform3D.IDENTITY
+					#var rt := ed.mult ** 0.5
+					#var radius := 12.0 * rt
+					#trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -0.5*(radius + 4.0)
+					#FieldHandler.spawn(FieldHandler.REVERSE_GRAV, trans, radius, 8.0, rt)
 			#)
 	#)
-
-	register_card(&"SRGF", &"Super Reverse-Gravity", &"",
-		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 0.25)
-			cd.add_spell_cast_effect(&"[Spell] [Field] Spawn an upwards-gravity field", true,
-				func effect(ed:EventHook.EventData) -> void:
-					var trans := Transform3D.IDENTITY
-					var rt := ed.mult ** 0.5
-					var radius := 12.0 * rt
-					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -0.5*(radius + 4.0)
-					FieldHandler.spawn(FieldHandler.REVERSE_GRAV, trans, radius, 8.0, rt)
-			)
-	)
-
-	register_card(&"STRM", &"Windstorm", &"",
-		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 0.25)
-			cd.add_spell_cast_effect(&"[Spell] [Field] Spawn a windstorm that pushes objects", true,
-				func effect(ed:EventHook.EventData) -> void:
-					var trans := ed.player.camera.global_transform
-					var rt := ed.mult ** 0.5
-					var radius := 12.0 * rt
-					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -0.5*(radius + 4.0)
-					FieldHandler.spawn(FieldHandler.WIND, trans, radius, 8.0, rt * 2.0)
-			)
-	)
-
-	register_card(&"BKHL", &"Black Hole", &"",
-		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 0.25)
-			cd.add_spell_hold_effect(&"[Spell] [Held] Suck nearby players in", true,
-				func effect(ed:EventHook.EventData) -> void:
-					if floori(ed.percent * 8.0) == floori((ed.percent + ed.delta) * 8.0): return
-					var rt := ed.mult ** 0.5
-					var radius := rt * 24.0
-					VFXHandler.spawn(VFXHandler.SPELL_BLACK_HOLE, ed.position, [radius])
-					var players := Game.world.get_aoe_players(ed.position, radius, [ed.player])
-					for player in players:
-						if Game.world.has_line(ed.position, player.position):
-							var dir := ed.position-player.global_position
-							var length := dir.length()
-							dir *= (1.0-(length/radius)) * rt * 6.0 / (length)
-							player.take_knockback.rpc_id(player.uuid, dir)
-			)
-	)
-
-	register_card(&"HEAL", &"Heal", &"",
-		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 1.0, 0.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 2.0)
-			cd.add_spell_hold_effect(&"[Spell] [Held] Steal life from nearby opponents", true,
-				func effect(ed:EventHook.EventData) -> void:
-					if floori(ed.percent * 2.0) == floori((ed.percent + ed.delta) * 2.0): return
-					var rt := ed.mult ** 0.5
-					for player in Game.world.get_aoe_players(ed.player.global_position, rt * 4.0 + 4.0, [ed.player]):
-						if Game.world.has_line(ed.position, player.position):
-							var de := DamageEvent.new(rt * 2.0, Vector3.ZERO, DamageEvent.TYPE_MAGIC).set_dot()
-							de.source_entity = ed.player
-							player.take_damage_seralized.rpc(de.seralize())
-							ed.player.health = minf(ed.player.health + rt*3.5, ed.player.max_health.value)
-			)
-	)
-
-	register_card(&"RUSH", &"Rush", &"",
-		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 0.25)
-			cd.add_spell_cast_effect(&"[Spell] [Field] Spawn a field that accelerates players", true,
-				func effect(ed:EventHook.EventData) -> void:
-					var trans := Transform3D.IDENTITY
-					trans.origin = ed.position
-					var rt := sqrt(ed.mult)
-					var radius := 8.0 * rt
-					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -0.5*(radius + 4.0)
-					FieldHandler.spawn(FieldHandler.ACCELERATE, trans, radius, 4.0, rt*1.25)
-			)
-	)
-
-	register_card(&"EXTP", &"Explosive Trap", &"",
-		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 0.25)
-			cd.add_spell_cast_effect(&"[Spell] [Field] Spawn an explosive trap", true,
-				func effect(ed:EventHook.EventData) -> void:
-					var trans := Transform3D.IDENTITY
-					trans.origin = ed.position
-					var rt := sqrt(ed.mult)
-					var radius := 12.0 * rt
-					trans.origin = ed.player.global_position + -ed.player.camera.global_basis.z * 0.5*(radius + 8.0)
-					FieldHandler.spawn(FieldHandler.MINE, trans, radius, 15.0, rt)
-			)
-	)
-
-	register_card(&"SHWV", &"Shockwave", &"",
-		DECK_SPELL, RARITY_RARE, STYLE_BASIC, [1.0, 0.0, 0.0, 0.0, 0.0, 1.0], null,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 1.3)
-			cd.add_spell_cast_effect(&"[Spell] Forcefully push everything away", true,
-				func effect(ed:EventHook.EventData) -> void:
-					var pos := ed.player.global_position + Vector3(0.0, -0.15, 0.0)
-					# scales the cross sectional area of the sphere
-					var radius := (ed.mult ** 0.5) * 16.0
-					VFXHandler.spawn(VFXHandler.SPELL_SHOCKWAVE, pos, [radius])
-					var objects := Game.world.get_aoe_objects(pos, radius, [ed.player.get_rid()])
-
-					for obj in objects:
-						var dir := pos.direction_to(obj.global_position)
-						dir *= radius * 4.0
-
-						if obj is Player:
-							var de := DamageEvent.new(4.0 * ed.mult, dir, DamageEvent.TYPE_MAGIC)
-							de.source_entity = ed.player
-							(obj as Player).take_damage_seralized.rpc(de.seralize())
-							continue
-						if obj is RigidBody3D:
-							if (obj as RigidBody3D).freeze: continue
-							(obj as RigidBody3D).apply_central_impulse.rpc(dir * 2.0)
-			)
-	)
-	#endregion
+#
+	#register_card(&"STRM", &"Windstorm", &"",
+		#DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.add(cd.selected_spell.cooldown, 0.25)
+			#cd.add_spell_cast_effect(&"[Spell] [Field] Spawn a windstorm that pushes objects", true,
+				#func effect(ed:EventHook.EventData) -> void:
+					#var trans := ed.player.camera.global_transform
+					#var rt := ed.mult ** 0.5
+					#var radius := 12.0 * rt
+					#trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -0.5*(radius + 4.0)
+					#FieldHandler.spawn(FieldHandler.WIND, trans, radius, 8.0, rt * 2.0)
+			#)
+	#)
+#
+	#register_card(&"BKHL", &"Black Hole", &"",
+		#DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.add(cd.selected_spell.cooldown, 0.25)
+			#cd.add_spell_hold_effect(&"[Spell] [Held] Suck nearby players in", true,
+				#func effect(ed:EventHook.EventData) -> void:
+					#if floori(ed.percent * 8.0) == floori((ed.percent + ed.delta) * 8.0): return
+					#var rt := ed.mult ** 0.5
+					#var radius := rt * 24.0
+					#VFXHandler.spawn_remote(VFXHandler.SPELL_BLACK_HOLE, ed.position, [radius])
+					#var players := Game.world.get_aoe_players(ed.position, radius, [ed.player])
+					#for player in players:
+						#if Game.world.has_line(ed.position, player.position):
+							#var dir := ed.position-player.global_position
+							#var length := dir.length()
+							#dir *= (1.0-(length/radius)) * rt * 6.0 / (length)
+							#player.take_knockback.rpc_id(player.uuid, dir)
+			#)
+	#)
+#
+	#register_card(&"HEAL", &"Heal", &"",
+		#DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 1.0, 0.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.add(cd.selected_spell.cooldown, 2.0)
+			#cd.add_spell_hold_effect(&"[Spell] [Held] Steal life from nearby opponents", true,
+				#func effect(ed:EventHook.EventData) -> void:
+					#if floori(ed.percent * 2.0) == floori((ed.percent + ed.delta) * 2.0): return
+					#var rt := ed.mult ** 0.5
+					#for player in Game.world.get_aoe_players(ed.player.global_position, rt * 4.0 + 4.0, [ed.player]):
+						#if Game.world.has_line(ed.position, player.position):
+							#var de := DamageEvent.new(rt * 2.0, Vector3.ZERO, DamageEvent.TYPE_MAGIC).set_dot()
+							#de.source_entity = ed.player
+							#player.take_damage_seralized.rpc(de.seralize())
+							#ed.player.health = minf(ed.player.health + rt*3.5, ed.player.max_health.value)
+			#)
+	#)
+#
+	#register_card(&"RUSH", &"Rush", &"",
+		#DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.add(cd.selected_spell.cooldown, 0.25)
+			#cd.add_spell_cast_effect(&"[Spell] [Field] Spawn a field that accelerates players", true,
+				#func effect(ed:EventHook.EventData) -> void:
+					#var trans := Transform3D.IDENTITY
+					#trans.origin = ed.position
+					#var rt := sqrt(ed.mult)
+					#var radius := 8.0 * rt
+					#trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -0.5*(radius + 4.0)
+					#FieldHandler.spawn(FieldHandler.ACCELERATE, trans, radius, 4.0, rt*1.25)
+			#)
+	#)
+#
+	#register_card(&"EXTP", &"Explosive Trap", &"",
+		#DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.add(cd.selected_spell.cooldown, 0.25)
+			#cd.add_spell_cast_effect(&"[Spell] [Field] Spawn an explosive trap", true,
+				#func effect(ed:EventHook.EventData) -> void:
+					#var trans := Transform3D.IDENTITY
+					#trans.origin = ed.position
+					#var rt := sqrt(ed.mult)
+					#var radius := 12.0 * rt
+					#trans.origin = ed.player.global_position + -ed.player.camera.global_basis.z * 0.5*(radius + 8.0)
+					#FieldHandler.spawn(FieldHandler.MINE, trans, radius, 15.0, rt)
+			#)
+	#)
+#
+	#register_card(&"SHWV", &"Shockwave", &"",
+		#DECK_SPELL, RARITY_RARE, STYLE_BASIC, [1.0, 0.0, 0.0, 0.0, 0.0, 1.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.add(cd.selected_spell.cooldown, 1.3)
+			#cd.add_spell_cast_effect(&"[Spell] Forcefully push everything away", true,
+				#func effect(ed:EventHook.EventData) -> void:
+					#var pos := ed.player.global_position + Vector3(0.0, -0.15, 0.0)
+					## scales the cross sectional area of the sphere
+					#var radius := (ed.mult ** 0.5) * 16.0
+					#VFXHandler.spawn_remote(VFXHandler.SPELL_SHOCKWAVE, pos, [radius])
+					#var objects := Game.world.get_aoe_objects(pos, radius, [ed.player.get_rid()])
+#
+					#for obj in objects:
+						#var dir := pos.direction_to(obj.global_position)
+						#dir *= radius * 4.0
+#
+						#if obj is Player:
+							#var de := DamageEvent.new(4.0 * ed.mult, dir, DamageEvent.TYPE_MAGIC)
+							#de.source_entity = ed.player
+							#(obj as Player).take_damage_seralized.rpc(de.seralize())
+							#continue
+						#if obj is RigidBody3D:
+							#if (obj as RigidBody3D).freeze: continue
+							#(obj as RigidBody3D).apply_central_impulse.rpc(dir * 2.0)
+			#)
+	#)
+	##endregion
 
 
 	#region deck player
@@ -1255,7 +1263,7 @@ static func register_all_cards() -> void:
 					var pos := ed.player.global_position + Vector3(0.0, -0.15, 0.0)
 					# scales the cross sectional area of the sphere
 					var radius := (ed.mult ** 0.5) * 32
-					VFXHandler.spawn(VFXHandler.SPELL_SHOCKWAVE, pos, [radius])
+					VFXHandler.spawn_remote(VFXHandler.SPELL_SHOCKWAVE, pos, [radius])
 					var objects := Game.world.get_aoe_objects(pos, radius, [ed.player.get_rid()])
 
 					for obj in objects:
@@ -1342,7 +1350,7 @@ class CardData:
 	## Stats: [code]time, scale, damage, bounces, knockback[/code][br]Hooks: [code]collide_hook, damage_hook[/code]
 	var proj: ProcProj
 	## Stats: [code]cooldown, max_charges[/code]
-	var selected_spell: Spell
+	var selected_spell: SpellSlot
 	var use_spell_selection: bool = false
 	var positive_desc: Array[StringName]
 	var negative_desc: Array[StringName]
@@ -1353,7 +1361,7 @@ class CardData:
 		cd.player = p
 		cd.gun = cd.player.procgun
 		cd.proj = cd.gun.pproj
-		if add_dummy_spell: cd.selected_spell = Spell.new()
+		if add_dummy_spell: cd.selected_spell = SpellSlot.new(0, &"")
 		return cd
 
 
@@ -1397,18 +1405,12 @@ class CardData:
 		if !desc.is_empty(): add_description(desc, is_good, true)
 
 
-	func add_spell_cast_effect(desc: StringName, is_good: bool, effect: Callable) -> void:
+	func add_spell(desc: StringName, is_good: bool, spell: Spell) -> void:
 		use_spell_selection = true
 		if !desc.is_empty(): add_description(desc, is_good, true)
 		if !selected_spell: return
-		selected_spell.cast_hook.add_effect(n, effect)
-
-
-	func add_spell_hold_effect(desc: StringName, is_good: bool, effect: Callable) -> void:
-		use_spell_selection = true
-		if !desc.is_empty(): add_description(desc, is_good, true)
-		if !selected_spell: return
-		selected_spell.hold_hook.add_effect(n, effect)
+		spell.multiplier = n
+		selected_spell.spells.append(spell)
 
 
 class RarityEval:

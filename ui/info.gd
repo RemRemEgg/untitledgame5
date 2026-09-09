@@ -100,7 +100,7 @@ func swap_to_player(id: int) -> void:
 			txt_arr.append(format_stat(stat))
 		
 		txt_arr.append(&"\n[b][u]Spell Stats[/u][/b]")
-		var sps := [p.spell_1, p.spell_2] as Array[Spell]
+		var sps := [p.spell_1, p.spell_2] as Array[SpellSlot]
 		for i in sps.size():
 			var s := sps[i]
 			for stat:Stat in s.all_stats:

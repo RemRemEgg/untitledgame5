@@ -38,6 +38,6 @@ func _notification(what: int) -> void:
 
 
 func kill() -> void:
-	VFXHandler.spawn(VFXHandler.PARTICLE_BURST, global_position, [0.5])
+	VFXHandler.spawn_remote(VFXHandler.PARTICLE_BURST, global_position, [0.5])
 	var p := get_parent(); if p: p.remove_child(self)
 	queue_free()

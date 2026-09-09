@@ -11,7 +11,7 @@ var load_call: Callable
 
 #region auto setup options
 ## Enables auto setup options
-static var AUTO_SETUP: bool = false
+static var AUTO_SETUP: bool = true
 ## Game will fullscreen
 static var AUTO_FULLSCREEN: bool = false
 ## Local instances will connect to eachother
@@ -30,7 +30,6 @@ static var AUTO_CARD_SELECT: bool = false
 static var AUTO_LEVEL_LOAD: bool = false
 #endregion
 
-
 func _ready() -> void:
 	lines = $margin/vbox/lines as RichTextLabel
 	input = $margin/vbox/input as LineEdit
@@ -45,7 +44,6 @@ func _ready() -> void:
 	AUTO_INIT_CARD_SELECT = AUTO_INIT_CARD_SELECT && DEBUG
 	AUTO_CARD_SELECT = AUTO_CARD_SELECT && DEBUG
 	AUTO_LEVEL_LOAD = AUTO_LEVEL_LOAD && DEBUG
-
 
 func _process(_delta: float) -> void:
 	if load_status % 3 == 1:

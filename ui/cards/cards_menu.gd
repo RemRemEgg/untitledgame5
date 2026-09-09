@@ -253,7 +253,7 @@ func _setup_spell_slot() -> void:
 func _pick_spell_slot(id: int) -> void:
 	if !(picked_card+1): return
 	var card := selection[picked_card]
-	var spell: Spell
+	var spell: SpellSlot
 	if id == 1: spell = Game.player.spell_1
 	if id == 2: spell = Game.player.spell_2
 	

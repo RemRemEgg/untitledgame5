@@ -98,10 +98,14 @@ var melee_cd := Stat.new(&"Melee CD", 0.4, 0.01, 9e9, false)
 var melee_damage := Stat.new(&"Melee Damage", 20.0)
 ## Default 1.0
 var magic_cd := Stat.new(&"All Spell CD", 1.0, 0.01, 9e9, false)
-## [b]Multiplier[/b] for all spell potency. Default 1.0
-var magic_potency := Stat.new(&"All Spell Potency", 1.0, 0.0, 9e9)
+## Adder & Multiplier. Default 0 & 1
+var magic_power := Stat.new(&"All Cast Strength", 0.0, 0.01, 9e9)
+## Adder & Multiplier. Default 0 & 1
+var magic_time := Stat.new(&"All Cast Duration", 0.0, 0.01, 9e9)
+## Adder & Multiplier. Default 0 & 1
+var magic_size := Stat.new(&"All Cast Size", 0.0, 0.01, 9e9)
 ## All stats
-var all_stats: Array[Stat] = [max_health, armor_density, armor_regen, speed, accel, jump, max_jumps, max_stamina, melee_cd, melee_damage, magic_cd, magic_potency]
+var all_stats: Array[Stat] = [max_health, armor_density, armor_regen, speed, accel, jump, max_jumps, max_stamina, melee_cd, melee_damage, magic_cd, magic_power, magic_time, magic_size]
 
 ## Hook for player shooting their gun
 ## [codeblock]func(n:int, p:Player) -> void:[/codeblock]
@@ -118,12 +122,8 @@ var armor_break_hook := EventHook.new()
 ## All hooks
 var all_hooks: Array[EventHook] = [shooting_hook, damage_hook, melee_hook, spell_hook, armor_break_hook]
 
-## First spell
-## [codeblock]func(n:int, p:Player) -> void:[/codeblock]
-var spell_1 := Spell.new()
-## Second spell
-## [codeblock]func(n:int, p:Player) -> void:[/codeblock]
-var spell_2 := Spell.new()
+var spell_1 := SpellSlot.new(1, &"magic_1")
+var spell_2 := SpellSlot.new(2, &"magic_2")
 
 func reset_stats() -> void:
 	for deck in Card.DECKS:
@@ -159,6 +159,7 @@ func _ready() -> void:
 	procgun.pproj = pproj
 	reset_stats()
 	calculate_stats()
+	spell_1.spells.append(SpellsList.DebugSpell.new())
 
 	melee_shape = SphereShape3D.new()
 	melee_psqp = PhysicsShapeQueryParameters3D.new()
@@ -216,7 +217,7 @@ func _process(delta: float) -> void:
 
 				velocity -= dot * normal
 				if slide_vfx_timer <= 0.0:
-					VFXHandler.spawn(VFXHandler.PLAYER_SLIDE, rest[&"point"] + normal*0.1, [uuid, velocity])
+					VFXHandler.spawn_remote(VFXHandler.PLAYER_SLIDE, rest[&"point"] + normal*0.1, [uuid, velocity])
 					slide_vfx_timer = 0.0
 				velocity += normal * delta * 32.0
 			else: break
@@ -248,7 +249,7 @@ func _process(delta: float) -> void:
 			velocity.y = jump.value
 			jumps = max_jumps.value_int
 			jump_buffer = -1.0
-			VFXHandler.spawn(VFXHandler.PLAYER_DUST, global_position-Vector3(0.0, 1.3, 0.0), [uuid])
+			VFXHandler.spawn_remote(VFXHandler.PLAYER_DUST, global_position-Vector3(0.0, 1.3, 0.0), [uuid])
 			SFXHandler.play_world(SFXHandler.JUMP, global_position-Vector3(0.0, 1.3, 0.0), 0.0)
 		# normal jump
 		elif jumps > 0:
@@ -259,7 +260,7 @@ func _process(delta: float) -> void:
 			velocity.y = maxf(velocity.y, 0.0) + jump.value*(1.0+boost)
 			jumps -= 1
 			jump_buffer = -1.0
-			VFXHandler.spawn(VFXHandler.PLAYER_DUST, global_position-Vector3(0.0, 1.3, 0.0), [uuid])
+			VFXHandler.spawn_remote(VFXHandler.PLAYER_DUST, global_position-Vector3(0.0, 1.3, 0.0), [uuid])
 			SFXHandler.play_world(SFXHandler.JUMP, global_position-Vector3(0.0, 1.3, 0.0), 0.0)
 
 	# high jump & gravity
@@ -309,7 +310,8 @@ func _process(delta: float) -> void:
 	var update_gun: bool = is_firing && can_shoot && !Input.is_action_pressed(&"view_info") && !Console.visible
 	procgun.process(gun, b_trans, self, delta, update_gun)
 
-	update_spells(delta)
+	spell_1.process(self, delta)
+	spell_2.process(self, delta)
 	update_animation_data(delta)
 
 
@@ -319,35 +321,6 @@ func spectator_process(delta: float) -> void:
 	var v_dir := Input.get_axis(&"slide", &"jump")
 
 	global_position += Vector3(h_dir.x, v_dir, h_dir.z) * delta * (96.0 if Input.is_action_pressed(&"dash") else 32.0)
-
-
-func update_spells(delta: float) -> void:
-	var is_use_s1 := Input.is_action_pressed(&"magic_1")
-	var is_use_s2 := Input.is_action_pressed(&"magic_2")
-	
-	if !is_use_s1: spell_1.process(self, delta)
-	if !is_use_s2: spell_2.process(self, delta)
-	
-	if is_use_s1:
-		if Input.is_action_just_pressed(&"magic_1") && ( (last_magic == 0 && magic_timer <= 0.75) || (magic_timer <= 0.0) ):
-			var cast_success := spell_1.attempt_cast(self, last_magic == 0 && magic_timer > 0.0)
-			if cast_success:
-				last_magic = 0
-				is_holding_spell = true
-		if is_holding_spell:
-			spell_1.hold(self, delta)
-		
-	elif is_use_s2:
-		if Input.is_action_just_pressed(&"magic_2") && ( (last_magic == 1 && magic_timer <= 0.75) || (magic_timer <= 0.0) ):
-			var cast_success := spell_2.attempt_cast(self, last_magic == 1 && magic_timer > 0.0)
-			if cast_success:
-				last_magic = 1
-				is_holding_spell = true
-		if is_holding_spell:
-			spell_2.hold(self, delta)
-			
-	else:
-		is_holding_spell = false
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -408,10 +381,7 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			KEY_J when iek.pressed:
 				full_auto = !full_auto
 			KEY_X when iek.pressed:
-				var trans := camera.global_transform
-				var radius := 8.0
-				trans.origin = global_position + camera.global_basis.z * -(radius + 4.0)
-				FieldHandler.spawn(FieldHandler.ELECTRICITY, trans, radius, 10.0, 10.0)
+				VFXHandler.spawn_local_dynamic(DynamicVFX.PlayerFacingVFX.ID, [1, 8.0], VFXHandler.AREA_MINE, [2.0, 9e9])
 
 
 func dash() -> void:
@@ -521,7 +491,7 @@ func _melee_hit(vel: Vector3, pos: Vector3, normal: Vector3, pb3d: PhysicsBody3D
 	ed.hit_pb3d = pb3d
 	melee_hook.execute(ed)
 
-	VFXHandler.spawn(VFXHandler.PLAYER_DUST, pos, [uuid, 4.0])
+	VFXHandler.spawn_remote(VFXHandler.PLAYER_DUST, pos, [uuid, 4.0])
 	SFXHandler.play_world(SFXHandler.KICK, pos, -15)
 
 
@@ -573,7 +543,7 @@ func take_damage(de: DamageEvent) -> void:
 	health -= de.amount
 	armor_regen_delay = 3.5
 
-	VFXHandler.spawn(VFXHandler.PLAYER_DUST, global_position, [uuid])
+	VFXHandler.spawn_remote(VFXHandler.PLAYER_DUST, global_position, [uuid])
 	SFXHandler.play_user(SFXHandler.HURT, -10.0 if de.is_dot else -0.5)
 	hud.hurt_timer = 0.35
 	if health <= 0.0 && !is_immortal:
@@ -606,7 +576,7 @@ func on_round_end(won: bool) -> void:
 
 func death() -> void:
 	sync_kd.rpc(kills, deaths + 1)
-	VFXHandler.spawn(VFXHandler.PLAYER_DEATH, global_position, [uuid])
+	VFXHandler.spawn_remote(VFXHandler.PLAYER_DEATH, global_position, [uuid])
 	SFXHandler.play_world(SFXHandler.DEATH, global_position, 1.0)
 	can_shoot = false
 	is_immortal = true
@@ -663,7 +633,7 @@ func add_card(card: Card, count: int = 1) -> void:
 	_card_adder(cards, card, count)
 
 
-func add_spell_card(card: Card, spell: Spell, count: int = 1) -> void:
+func add_spell_card(card: Card, spell: SpellSlot, count: int = 1) -> void:
 	_card_adder(cards, card, count)
 	_card_adder(spell.cards, card, count, false)
 

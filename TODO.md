@@ -59,6 +59,7 @@
 - low health : more damage
 - low health : more move speed
 - longer without touching floor : more damage
+- echo card that scales with last held spell duration
 
 ### Balance Changes
 - Mines nerf, maybe all explosive cards

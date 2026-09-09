@@ -172,8 +172,6 @@ func place_room(rooms_arr: Array[PackedScene], r_pos: Vector3, rng: RandomNumber
 	room.random_rotate(rng)
 	levelgeo.add_child(room)
 	room.position = r_pos
-	
-	print(&"wg: children %s"%room.get_child_count())
 
 
 func place_worldbound(pos: Vector3) -> void:
@@ -275,7 +273,7 @@ func get_aoe_players(pos: Vector3, radius: float, ignore_players: Array[Player] 
 
 func create_explosion(pos: Vector3, radius: float, damage: float, knockback: float, ignore_rids: Array[RID] = [], source: Player = null) -> void:
 	var objects := get_aoe_objects(pos, radius, ignore_rids)
-	VFXHandler.spawn(VFXHandler.EXPLOSION, pos, [radius])
+	VFXHandler.spawn_remote(VFXHandler.EXPLOSION, pos, [radius])
 	SFXHandler.play_world(SFXHandler.EXPLOSION, pos, (radius * 16.0) / (radius + 16.0))
 	
 	for obj in objects:
