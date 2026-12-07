@@ -10,9 +10,9 @@ var charges: float = 0.0
 var hold_duration := 0.0
 
 ## Default 1.5
-var cooldown := Stat.new(&"Spell CD", 1.5, 0.01, 9e9, false)
+var cooldown := Stat.new(&"Spell CD", 2.0, 0.01, 9e9, false)
 ## Default 1
-var max_charges := Stat.new(&"Spell Charges", 1.0, 1.0, 9e9)
+var max_charges := Stat.new(&"Spell Charges", 2.0, 1.0, 9e9)
 ## Default 1
 var potency := Stat.new(&"Spell Potency", 1.0, 0.01, 9e9)
 ## All stats

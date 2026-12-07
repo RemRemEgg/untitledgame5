@@ -919,10 +919,16 @@ static func register_all_cards() -> void:
 			cd.add(cd.selected_spell.cooldown, 0.5)
 			cd.add_spell_cast_effect(&"[Spell] [Instant] Teleport forward", true,
 				func effect(ed:EventHook.EventData) -> void:
-					var vel := ed.player.velocity
-					ed.player.velocity = -ed.player.camera.global_basis.z * 48.0 * ed.mult
-					ed.player.move_and_collide(ed.player.velocity)
-					ed.player.velocity = vel
+					#var vel := ed.player.velocity
+					#ed.player.velocity = -ed.player.camera.global_basis.z * 48.0 * ed.mult
+					#ed.player.move_and_collide(ed.player.velocity)
+					#ed.player.velocity = vel
+					var prqp := PhysicsRayQueryParameters3D.new()
+					prqp.collision_mask = World.MASK_WORLD
+					var dss: PhysicsDirectSpaceState3D = ed.player.get_world_3d().direct_space_state
+					prqp.from = ed.player.camera.global_position
+					prqp.to = prqp.from + ed.player.camera.global_basis.z * (-24 * ed.mult)
+					ed.player.global_position = dss.intersect_ray(prqp).get(&"position", prqp.to)
 			)
 	)
 
@@ -1015,7 +1021,7 @@ static func register_all_cards() -> void:
 					var rt := sqrt(ed.mult)
 					var radius := 8.0 * rt
 					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -0.5*(radius + 4.0)
-					FieldHandler.spawn(FieldHandler.ACCELERATE, trans, radius, 4.0, rt*1.25)
+					FieldHandler.spawn(FieldHandler.ACCELERATE, trans, radius, 4.0, 1.3)
 			)
 	)
 
@@ -1044,20 +1050,15 @@ static func register_all_cards() -> void:
 					# scales the cross sectional area of the sphere
 					var radius := (ed.mult ** 0.5) * 16.0
 					VFXHandler.spawn(VFXHandler.SPELL_SHOCKWAVE, pos, [radius])
-					var objects := Game.world.get_aoe_objects(pos, radius, [ed.player.get_rid()])
+					var objects := Game.world.get_aoe_players(pos, radius, [ed.player])
 
 					for obj in objects:
 						var dir := pos.direction_to(obj.global_position)
 						dir *= radius * 4.0
-
-						if obj is Player:
-							var de := DamageEvent.new(4.0 * ed.mult, dir, DamageEvent.TYPE_MAGIC)
-							de.source_entity = ed.player
-							(obj as Player).take_damage_seralized.rpc(de.seralize())
-							continue
-						if obj is RigidBody3D:
-							if (obj as RigidBody3D).freeze: continue
-							(obj as RigidBody3D).apply_central_impulse.rpc(dir * 2.0)
+						var de := DamageEvent.new(4.0 * ed.mult, dir, DamageEvent.TYPE_MAGIC)
+						de.source_entity = ed.player
+						(obj as Player).take_damage_seralized.rpc(de.seralize())
+						continue
 			)
 	)
 	#endregion
@@ -1143,9 +1144,9 @@ static func register_all_cards() -> void:
 	register_card(&"INDS", &"Industrious", &"",
 		DECK_PLAYER, RARITY_COMMON, STYLE_BASIC, [0.0, 1.0, 0.0, 0.0, 0.0, 0.0], null,
 		func card(cd:CardData) -> void:
-			cd.mult(cd.player.max_health, 1.1)
-			cd.add(cd.player.max_health, 10)
-			cd.mult(cd.player.speed, 1.10)
+			cd.mult(cd.player.max_health, 1.15)
+			cd.add(cd.player.max_health, 20)
+			cd.mult(cd.player.speed, 1.15)
 	)
 
 	register_card(&"GRHM", &"Growth Hormones", &"get big.",
