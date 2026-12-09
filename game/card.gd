@@ -961,7 +961,7 @@ static func register_all_cards() -> void:
 				func effect(ed:EventHook.EventData) -> void:
 					var trans := Transform3D.IDENTITY
 					var radius := 10.0 * ed.size
-					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * (radius + 2.0)
+					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -(radius + 2.0)
 					FieldHandler.spawn(FieldHandler.REVERSE_GRAV, trans, radius, ed.time * 6.0, ed.mult)
 			)
 	)
@@ -974,7 +974,7 @@ static func register_all_cards() -> void:
 				func effect(ed:EventHook.EventData) -> void:
 					var trans := ed.player.camera.global_transform
 					var radius := 10.0 * ed.size
-					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * (radius + 2.0)
+					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -(radius + 2.0)
 					FieldHandler.spawn(FieldHandler.WIND, trans, radius, ed.time * 6.0, ed.mult * 2.0)
 			)
 	)
@@ -1029,7 +1029,7 @@ static func register_all_cards() -> void:
 					var trans := Transform3D.IDENTITY
 					trans.origin = ed.position
 					var radius := 6.0 * ed.size
-					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * (radius + 2.0)
+					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -(radius + 2.0)
 					FieldHandler.spawn(FieldHandler.ACCELERATE, trans, radius, ed.time * 3.0, ed.mult**0.5*1.3)
 			)
 	)
@@ -1043,7 +1043,7 @@ static func register_all_cards() -> void:
 					var trans := Transform3D.IDENTITY
 					trans.origin = ed.position
 					var radius := 10.0 * ed.size
-					trans.origin = ed.player.global_position + -ed.player.camera.global_basis.z * (radius + 2.0)
+					trans.origin = ed.player.global_position + -ed.player.camera.global_basis.z * -(radius + 2.0)
 					FieldHandler.spawn(FieldHandler.MINE, trans, radius, ed.time * 15.0, ed.mult)
 			)
 	)

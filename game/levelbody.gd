@@ -89,7 +89,7 @@ func update_display() -> void:
 		Type.SCAFFOLD: material = preload("res://shaders/world/scaffold.res")
 		Type.BREAKABLE: material = preload("res://shaders/world/breakable.res")
 	
-	for sub_mesh: MeshInstance3D in find_children("*", "MeshInstance3D"):
+	for sub_mesh: MeshInstance3D in find_children("*", "MeshInstance3D", false):
 		sub_mesh.mesh = mesh
 		sub_mesh.material_override = material
 
