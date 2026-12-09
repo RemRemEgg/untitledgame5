@@ -266,19 +266,19 @@ static func register_all_cards() -> void:
 		DECK_ARTIFACT, RARITY_ARTIFACT, STYLE_BASIC, [0.0, 0.0, 0.0, 1.0, 1.0, 0.0], ALL(NOT(&"CRYS"), NOT(&"BRSS"), DRAW_ONCE),
 		func card(cd:CardData) -> void:
 			cd.add_description(&"Align yourself with the rangers, finding gun cards more often", true)
-			cd.player.deck_weights[DECK_GUN] *= 1.6
+			cd.player.deck_weights[DECK_GUN] *= 1.7
 	)
 	register_card(&"CRYS", &"Crystal Ball", &"",
 		DECK_ARTIFACT, RARITY_ARTIFACT, STYLE_BASIC, [1.0, 0.0, 0.0, 0.0, 0.0, 1.0], ALL(NOT(&"GDBL"), NOT(&"BRSS"), DRAW_ONCE),
 		func card(cd:CardData) -> void:
 			cd.add_description(&"Align yourself with the magicians, finding magic cards more often", true)
-			cd.player.deck_weights[DECK_MAGIC] *= 1.6
+			cd.player.deck_weights[DECK_MAGIC] *= 1.7
 	)
 	register_card(&"BRSS", &"Brass Nuckles", &"",
 		DECK_ARTIFACT, RARITY_ARTIFACT, STYLE_BASIC, [0.0, 1.0, 1.0, 0.0, 0.0, 0.0], ALL(NOT(&"CRYS"), NOT(&"GDBL"), DRAW_ONCE),
 		func card(cd:CardData) -> void:
 			cd.add_description(&"Align yourself with the monks, finding player cards more often", true)
-			cd.player.deck_weights[DECK_PLAYER] *= 1.6
+			cd.player.deck_weights[DECK_PLAYER] *= 1.7
 	)
 
 	register_card(&"PLRZ", &"Polarizer", &"",
@@ -427,7 +427,7 @@ static func register_all_cards() -> void:
 		func card(cd:CardData) -> void:
 			cd.add(cd.gun.inaccuracy, 10)
 			cd.add(cd.proj.damage, 8)
-			cd.add(cd.gun.fire_rate, 2)
+			cd.mult(cd.gun.fire_rate, 1.25)
 	)
 
 	register_card(&"WSTE", &"Wasteful", &"who needs the rest of the mag?",
@@ -471,14 +471,14 @@ static func register_all_cards() -> void:
 		DECK_GUN, RARITY_UNUSUAL, STYLE_BASIC, [0.0, 0.0, 0.0, 0.5, 1.0, 0.0], null,
 		func card(cd:CardData) -> void:
 			cd.add(cd.proj.scale, 4.5)
-			cd.mult(cd.gun.b_speed, 0.75)
+			cd.mult(cd.gun.b_speed, 0.7)
 	)
 
 	register_card(&"FSBL", &"Fastball", &"",
 		DECK_GUN, RARITY_COMMON, STYLE_BASIC, [0.0, 0.0, 0.0, -0.2, 1.0, 0.0], null,
 		func card(cd:CardData) -> void:
-			cd.add(cd.gun.b_speed, 100)
-			cd.add(cd.proj.damage, 3.0)
+			cd.add(cd.gun.b_speed, 120)
+			cd.add(cd.proj.damage, 3.5)
 	)
 
 	register_card(&"OCFM", &"Overclocked Firing Mechanism", &"",
@@ -532,8 +532,7 @@ static func register_all_cards() -> void:
 		DECK_GUN, RARITY_COMMON, STYLE_BASIC, [0.0, 0.0, 0.0, 1.0, 0.5, 0.0], null,
 		func card(cd:CardData) -> void:
 			cd.mult(cd.gun.fire_rate, 1.15)
-			cd.add(cd.gun.reload_time, -0.1)
-			cd.mult(cd.gun.reload_time, 0.95)
+			cd.mult(cd.gun.reload_time, 0.85)
 	)
 
 	register_card(&"TACH", &"Tachyon Bullets", &"",
@@ -548,7 +547,7 @@ static func register_all_cards() -> void:
 	register_card(&"SCAV", &"Scavenger", &"",
 		DECK_GUN, RARITY_EPIC, STYLE_BASIC, [0.0, 0.0, 0.0, -0.5, 0.5, 1.0], DRAW_ONCE,
 		func card(cd:CardData) -> void:
-			cd.mult(cd.gun.fire_rate, 0.575951)
+			cd.mult(cd.gun.fire_rate, 0.625951)
 			cd.add_effect(&"Reloads $s1 bullet$p into your mag upon shooting players", true, cd.proj.damage_hook,
 				func effect(ed:EventHook.EventData) -> void:
 					ed.player.gun.clip = mini(ed.gun.clip_size.value_int, roundi(ed.player.gun.clip + ed.multi+0.1))
@@ -561,7 +560,7 @@ static func register_all_cards() -> void:
 			cd.add(cd.gun.clip_size, 3)
 			cd.add_effect(&"Dealing ranged damage temporarily increases fire rate", true, cd.proj.damage_hook,
 				func effect(ed:EventHook.EventData) -> void:
-					cd.gun.fire_rate.mult_temp(1.2, 1.0*ed.mult**0.75, ed.mult)
+					cd.gun.fire_rate.mult_temp(1.0 + (0.3 * ed.mult), 1.0, ed.mult)
 			)
 	)
 
@@ -620,14 +619,14 @@ static func register_all_cards() -> void:
 	register_card(&"SPNG", &"Sproing", &"",
 		DECK_GUN, RARITY_COMMON, STYLE_BASIC, [0.0, 0.0, 0.0, -0.5, 0.75, 1.0], null,
 		func card(cd:CardData) -> void:
-			cd.add(cd.proj.knockback, 10.0)
+			cd.add(cd.proj.knockback, 20.0)
 			cd.add(cd.proj.bounces, 1)
 	)
 
 	register_card(&"SPLD", &"Spring Loaded", &"",
 		DECK_GUN, RARITY_COMMON, STYLE_BASIC, [0.0, 0.0, 0.0, -0.5, 0.75, 1.0], null,
 		func card(cd:CardData) -> void:
-			cd.add(cd.gun.b_speed, 85)
+			cd.add(cd.gun.b_speed, 125)
 			cd.add(cd.proj.knockback, 15)
 	)
 
@@ -682,19 +681,20 @@ static func register_all_cards() -> void:
 	register_card(&"BLIN", &"Blood Infusion", &"A prick of the finger should suffice",
 		DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], null,
 		func card(cd:CardData) -> void:
-			cd.add(cd.player.max_health, -15)
+			cd.mult(cd.player.max_health, 0.8)
 			cd.mult(cd.player.magic_cd, 0.85)
-			cd.add(cd.player.magic_potency, 0.5)
-
+			cd.add(cd.player.magic_power, 0.4)
+			cd.add(cd.player.magic_size, 0.4)
 	)
 
 	register_card(&"MEDT", &"Meditate", &"Let go or be dragged",
 		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], null,
 		func card(cd:CardData) -> void:
 			cd.use_spell_selection = true;
-			cd.add(cd.player.max_health, 15)
+			cd.add(cd.player.max_health, 20)
 			cd.mult(cd.selected_spell.cooldown, 0.85)
-			cd.add(cd.selected_spell.potency, 0.3)
+			cd.add(cd.selected_spell.time, 0.2)
+			cd.add(cd.selected_spell.power, 0.2)
 	)
 
 	register_card(&"BOTM", &"Blessing of the Monk", &"",
@@ -702,14 +702,14 @@ static func register_all_cards() -> void:
 		func card(cd:CardData) -> void:
 			cd.use_spell_selection = true
 			cd.add(cd.player.max_health, 30)
-			cd.mult(cd.player.magic_potency, 1.75)
-			cd.add(cd.selected_spell.max_charges,1)
+			cd.mult(cd.player.magic_time, 1.5)
+			cd.add(cd.selected_spell.max_charges, 1)
 	)
 
 	register_card(&"BOTW", &"Blessing of the Wizard", &"",
 		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], ALL(NOT(&"BOTM"),NOT(&"BOTW"),NOT(&"BOTN"),&"MEDT"),
 		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_potency, 1.25)
+			cd.mult(cd.player.magic_power, 1.25)
 			cd.mult(cd.player.magic_cd, .75)
 	)
 
@@ -717,38 +717,42 @@ static func register_all_cards() -> void:
 		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], ALL(NOT(&"BOTM"),NOT(&"BOTW"),NOT(&"BOTN"),&"MEDT"),
 		func card(cd:CardData) -> void:
 			cd.add(cd.player.max_health, -30)
-			cd.mult(cd.player.magic_potency, 1.5)
+			cd.mult(cd.player.magic_size, 1.75)
 			cd.mult(cd.player.magic_cd, 0.75)
 	)
 
 	register_card(&"MASO", &"Masochist", &"",
 		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.1, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
 		func card(cd:CardData) -> void:
-			cd.add(cd.player.magic_cd, 0.3)
+			cd.add(cd.player.magic_cd, 0.25)
 			cd.add_effect(&"Taking damage decreases magic cd", true, cd.player.damage_hook,
 				func effect(ed:EventHook.EventData) -> void:
 					var amo := ed.damage.amount / ed.player.health
-					cd.player.magic_cd.mult_temp(1.0 / (amo * ed.mult + 1.0), 4.0, ed.mult)
+					cd.player.magic_cd.mult_temp(1.0 / (amo * ed.mult * 3.0 + 1.0), 2.0, ed.mult)
 			)
 	)
 
 	register_card(&"APRN", &"Apprentice", &"",
 		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
 		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_cd, 0.75)
+			cd.mult(cd.player.magic_cd, 0.8)
 	)
 
 	register_card(&"MAGE", &"Mage", &"",
 		DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"APRN"),
 		func card(cd:CardData) -> void:
-			cd.add(cd.player.magic_potency, 0.5)
-			cd.add(cd.player.max_health, 50)
+			cd.add(cd.player.magic_power, 0.42)
+			cd.add(cd.player.magic_size, 0.42)
+			cd.add(cd.player.magic_time, 0.42)
 	)
 
 	register_card(&"SORC", &"Sorcerer", &"",
 		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"MAGE", NOT(&"WRLK")),
 		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_potency, 0.6)
+			cd.mult(cd.player.magic_power, 0.6)
+			cd.add_description(&"+1 Cast Charges", true)
+			cd.add(cd.player.spell_1.max_charges, 1, false)
+			cd.add(cd.player.spell_2.max_charges, 1, false)
 			cd.add_effect(&"Chain casting has a 50% chance to not consume charges", true, cd.player.spell_hook,
 				func effect(ed:EventHook.EventData) -> void:
 					if ed.is_chain && randf() > 0.5: ed.spell.cast(ed.player, true)
@@ -758,8 +762,10 @@ static func register_all_cards() -> void:
 	register_card(&"WRLK", &"Warlock", &"",
 		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"MAGE", NOT(&"SORC")),
 		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_cd, 0.5)
-			cd.add(cd.player.magic_potency, 1.5)
+			cd.mult(cd.player.magic_cd, 0.7)
+			cd.mult(cd.player.magic_power, 1.3)
+			cd.mult(cd.player.magic_time, 1.3)
+			cd.mult(cd.player.magic_size, 1.3)
 			cd.add_effect(&"Casting costs 30% current hp", false, cd.player.spell_hook,
 				func effect(ed:EventHook.EventData) -> void:
 					ed.player.health *= 0.7
@@ -781,22 +787,24 @@ static func register_all_cards() -> void:
 		func card(cd:CardData) -> void:
 			cd.use_spell_selection = true
 			cd.mult(cd.selected_spell.cooldown, 0.7)
-			cd.mult(cd.selected_spell.potency, 0.9)
+			cd.mult(cd.selected_spell.power, 0.9)
 	)
 
 	register_card(&"BDUP", &"Buildup", &"",
 		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
 		func card(cd:CardData) -> void:
 			cd.use_spell_selection = true
-			cd.add(cd.selected_spell.potency, 0.5)
-			cd.add(cd.selected_spell.cooldown, 0.2)
+			cd.add(cd.selected_spell.size, 0.5)
+			cd.add(cd.selected_spell.time, 0.5)
+			cd.add(cd.selected_spell.cooldown, 0.3)
 	)
 
 	register_card(&"FOCS", &"Focus", &"",
 		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
 		func card(cd:CardData) -> void:
 			cd.use_spell_selection = true
-			cd.add(cd.selected_spell.potency, 1.0)
+			cd.mult(cd.selected_spell.size, 0.65)
+			cd.add(cd.selected_spell.power, 1.0)
 			cd.add(cd.selected_spell.cooldown, 0.5)
 	)
 
@@ -805,22 +813,24 @@ static func register_all_cards() -> void:
 		func card(cd:CardData) -> void:
 			cd.use_spell_selection = true
 			cd.add(cd.selected_spell.max_charges, 1.0)
-			cd.mult(cd.selected_spell.potency, 0.75)
+			cd.mult(cd.selected_spell.cooldown, 0.8)
+			cd.mult(cd.selected_spell.time, 0.85)
 	)
 
 	register_card(&"DNSE", &"Condense", &"[i]condesnse![/i]",
 		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
 		func card(cd:CardData) -> void:
 			cd.use_spell_selection = true
+			cd.mult(cd.selected_spell.power, 1.75)
 			cd.mult(cd.selected_spell.max_charges, 0.0)
-			cd.add(cd.selected_spell.potency, 2.0)
+			cd.mult(cd.selected_spell.size, 0.75)
 			cd.add(cd.selected_spell.cooldown, 1.0)
 	)
 
 	register_card(&"BMAW", &"Blood Magic", &"Alchemical wizardry!",
 		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
 		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_cd, 0.75)
+			cd.mult(cd.player.magic_cd, 0.7)
 			cd.add(cd.player.max_health, -25)
 	)
 
@@ -854,11 +864,9 @@ static func register_all_cards() -> void:
 			cd.add_spell_cast_effect(&"[Spell] [Instant] Places a wall infront of you", true,
 				func effect(ed:EventHook.EventData) -> void:
 					var trans := ed.player.camera.global_transform
-					var mi := roundi(ed.mult * 2.25)
-					trans.basis.x *= -1.0 # ???
-					trans.basis.y *= -1.0 # parts of matrix are inverted?
+					var mi := roundi(ed.size * 2.25 * ed.mult)
 					for x in (1.0+mi*2.0): for y in (1.0+mi*2.0):
-						Network.spawn_levelbody.rpc(trans.origin + (Vector3(x-mi, y-mi, -4.0) * trans.basis),
+						Network.spawn_levelbody.rpc(trans.origin + (trans.basis * Vector3(x-mi, y-mi, -4.0) / ed.mult),
 						LevelBody.Type.BREAKABLE, true)
 			)
 	)
@@ -869,7 +877,7 @@ static func register_all_cards() -> void:
 			cd.add(cd.selected_spell.cooldown, 1)
 			cd.add_spell_cast_effect(&"[Spell] [Instant] Trap nearby enemies in blocks", true,
 				func effect(ed:EventHook.EventData) -> void:
-					for player in Game.world.get_aoe_players(ed.player.global_position, ed.mult * 4.0 + 4.0, [ed.player]):
+					for player in Game.world.get_aoe_players(ed.player.global_position, ed.size * 4.0 + 4.0, [ed.player]):
 						Network.snare_player.rpc_id(player.uuid, ed.multi)
 			)
 	)
@@ -880,9 +888,9 @@ static func register_all_cards() -> void:
 			cd.add(cd.selected_spell.cooldown, 2.0)
 			cd.add_spell_cast_effect(&"[Spell] [Instant] Increased agility for a short time", true,
 				func effect(ed:EventHook.EventData) -> void:
-					ed.player.speed.mult_temp(1.3, 3.0, ed.mult)
-					ed.player.accel.mult_temp(1.3, 3.0, ed.mult)
-					ed.player.jump.mult_temp(1.3, 3.0, ed.mult)
+					ed.player.speed.mult_temp(ed.time, ed.mult*2.0)
+					ed.player.accel.mult_temp(ed.time, ed.mult*2.0)
+					ed.player.jump.mult_temp(ed.time, ed.mult*2.0)
 			)
 	)
 
@@ -893,8 +901,8 @@ static func register_all_cards() -> void:
 			cd.add_spell_cast_effect(&"[Spell] [Instant] Increased armor density and regen for a short time", true,
 				func effect(ed:EventHook.EventData) -> void:
 					var p := ed.player.armor / ed.player.armor_density.value
-					ed.player.armor_density.mult_temp(2.0, 4.0, ed.mult)
-					ed.player.armor_regen.mult_temp(2.0, 4.0, ed.mult)
+					ed.player.armor_density.mult_temp(ed.time, ed.mult*3.0)
+					ed.player.armor_regen.mult_temp(ed.time, ed.mult*3.0)
 					ed.player.armor = p * ed.player.armor_density.value
 			)
 	)
@@ -927,7 +935,7 @@ static func register_all_cards() -> void:
 					prqp.collision_mask = World.MASK_WORLD
 					var dss: PhysicsDirectSpaceState3D = ed.player.get_world_3d().direct_space_state
 					prqp.from = ed.player.camera.global_position
-					prqp.to = prqp.from + ed.player.camera.global_basis.z * (-24 * ed.mult)
+					prqp.to = prqp.from + ed.player.camera.global_basis.z * (-24 * (ed.size + ed.mult))
 					ed.player.global_position = dss.intersect_ray(prqp).get(&"position", prqp.to)
 			)
 	)
@@ -952,10 +960,9 @@ static func register_all_cards() -> void:
 			cd.add_spell_cast_effect(&"[Spell] [Field] Spawn an upwards-gravity field", true,
 				func effect(ed:EventHook.EventData) -> void:
 					var trans := Transform3D.IDENTITY
-					var rt := ed.mult ** 0.5
-					var radius := 12.0 * rt
-					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -0.5*(radius + 4.0)
-					FieldHandler.spawn(FieldHandler.REVERSE_GRAV, trans, radius, 8.0, rt)
+					var radius := 10.0 * ed.size
+					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * (radius + 2.0)
+					FieldHandler.spawn(FieldHandler.REVERSE_GRAV, trans, radius, ed.time * 6.0, ed.mult)
 			)
 	)
 
@@ -966,47 +973,50 @@ static func register_all_cards() -> void:
 			cd.add_spell_cast_effect(&"[Spell] [Field] Spawn a windstorm that pushes objects", true,
 				func effect(ed:EventHook.EventData) -> void:
 					var trans := ed.player.camera.global_transform
-					var rt := ed.mult ** 0.5
-					var radius := 12.0 * rt
-					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -0.5*(radius + 4.0)
-					FieldHandler.spawn(FieldHandler.WIND, trans, radius, 8.0, rt * 2.0)
+					var radius := 10.0 * ed.size
+					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * (radius + 2.0)
+					FieldHandler.spawn(FieldHandler.WIND, trans, radius, ed.time * 6.0, ed.mult * 2.0)
 			)
 	)
 
-	register_card(&"BKHL", &"Black Hole", &"",
-		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 0.25)
-			cd.add_spell_hold_effect(&"[Spell] [Held] Suck nearby players in", true,
-				func effect(ed:EventHook.EventData) -> void:
-					if floori(ed.percent * 8.0) == floori((ed.percent + ed.delta) * 8.0): return
-					var rt := ed.mult ** 0.5
-					var radius := rt * 24.0
-					VFXHandler.spawn(VFXHandler.SPELL_BLACK_HOLE, ed.position, [radius])
-					var players := Game.world.get_aoe_players(ed.position, radius, [ed.player])
-					for player in players:
-						if Game.world.has_line(ed.position, player.position):
-							var dir := ed.position-player.global_position
-							var length := dir.length()
-							dir *= (1.0-(length/radius)) * rt * 6.0 / (length)
-							player.take_knockback.rpc_id(player.uuid, dir)
-			)
-	)
+	#register_card(&"BKHL", &"Black Hole", &"",
+		#DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.add(cd.selected_spell.cooldown, 0.25)
+			#cd.add_spell_hold_effect(&"[Spell] [Held] Suck nearby players in", true,
+				#func effect(ed:EventHook.EventData) -> void:
+					#if floori(ed.percent * 8.0) == floori((ed.percent + ed.delta) * 8.0): return
+					#var rt := ed.mult ** 0.5
+					#var radius := rt * 24.0
+					#VFXHandler.spawn(VFXHandler.SPELL_BLACK_HOLE, ed.position, [radius])
+					#var players := Game.world.get_aoe_players(ed.position, radius, [ed.player])
+					#for player in players:
+						#if Game.world.has_line(ed.position, player.position):
+							#var dir := ed.position-player.global_position
+							#var length := dir.length()
+							#dir *= (1.0-(length/radius)) * rt * 6.0 / (length)
+							#player.take_knockback.rpc_id(player.uuid, dir)
+			#)
+	#)
 
 	register_card(&"HEAL", &"Heal", &"",
 		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 1.0, 0.0, 0.0, 0.0, 0.0], null,
 		func card(cd:CardData) -> void:
 			cd.add(cd.selected_spell.cooldown, 2.0)
-			cd.add_spell_hold_effect(&"[Spell] [Held] Steal life from nearby opponents", true,
+			cd.add_spell_hold_effect(&"[Spell] [Held] Slowly heal while not moving", true,
 				func effect(ed:EventHook.EventData) -> void:
-					if floori(ed.percent * 2.0) == floori((ed.percent + ed.delta) * 2.0): return
-					var rt := ed.mult ** 0.5
-					for player in Game.world.get_aoe_players(ed.player.global_position, rt * 4.0 + 4.0, [ed.player]):
-						if Game.world.has_line(ed.position, player.position):
-							var de := DamageEvent.new(rt * 2.0, Vector3.ZERO, DamageEvent.TYPE_MAGIC).set_dot()
-							de.source_entity = ed.player
-							player.take_damage_seralized.rpc(de.seralize())
-							ed.player.health = minf(ed.player.health + rt*3.5, ed.player.max_health.value)
+					ed.player.health = minf(ed.player.health + ed.mult*ed.delta*4.0, ed.player.max_health.value)
+					var pv_y := ed.player.velocity.y
+					ed.player.velocity *= 0
+					ed.player.velocity.y = pv_y
+					#if floori(ed.percent * 2.0) == floori((ed.percent + ed.delta) * 2.0): return
+					#var rt := ed.mult ** 0.5
+					#for player in Game.world.get_aoe_players(ed.player.global_position, rt * 4.0 + 4.0, [ed.player]):
+						#if Game.world.has_line(ed.position, player.position):
+							#var de := DamageEvent.new(rt * 2.0, Vector3.ZERO, DamageEvent.TYPE_MAGIC).set_dot()
+							#de.source_entity = ed.player
+							#player.take_damage_seralized.rpc(de.seralize())
+							#ed.player.health = minf(ed.player.health + rt*3.5, ed.player.max_health.value)
 			)
 	)
 
@@ -1018,10 +1028,9 @@ static func register_all_cards() -> void:
 				func effect(ed:EventHook.EventData) -> void:
 					var trans := Transform3D.IDENTITY
 					trans.origin = ed.position
-					var rt := sqrt(ed.mult)
-					var radius := 8.0 * rt
-					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -0.5*(radius + 4.0)
-					FieldHandler.spawn(FieldHandler.ACCELERATE, trans, radius, 4.0, 1.3)
+					var radius := 6.0 * ed.size
+					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * (radius + 2.0)
+					FieldHandler.spawn(FieldHandler.ACCELERATE, trans, radius, ed.time * 3.0, ed.mult**0.5*1.3)
 			)
 	)
 
@@ -1033,10 +1042,9 @@ static func register_all_cards() -> void:
 				func effect(ed:EventHook.EventData) -> void:
 					var trans := Transform3D.IDENTITY
 					trans.origin = ed.position
-					var rt := sqrt(ed.mult)
-					var radius := 12.0 * rt
-					trans.origin = ed.player.global_position + -ed.player.camera.global_basis.z * 0.5*(radius + 8.0)
-					FieldHandler.spawn(FieldHandler.MINE, trans, radius, 15.0, rt)
+					var radius := 10.0 * ed.size
+					trans.origin = ed.player.global_position + -ed.player.camera.global_basis.z * (radius + 2.0)
+					FieldHandler.spawn(FieldHandler.MINE, trans, radius, ed.time * 15.0, ed.mult)
 			)
 	)
 
@@ -1048,7 +1056,7 @@ static func register_all_cards() -> void:
 				func effect(ed:EventHook.EventData) -> void:
 					var pos := ed.player.global_position + Vector3(0.0, -0.15, 0.0)
 					# scales the cross sectional area of the sphere
-					var radius := (ed.mult ** 0.5) * 16.0
+					var radius := ed.size * 16.0
 					VFXHandler.spawn(VFXHandler.SPELL_SHOCKWAVE, pos, [radius])
 					var objects := Game.world.get_aoe_players(pos, radius, [ed.player])
 
@@ -1100,7 +1108,7 @@ static func register_all_cards() -> void:
 	register_card(&"UTLI", &"Ultralight", &"Now with 10% more Speed per Speed!",
 		DECK_PLAYER, RARITY_COMMON, STYLE_BASIC, [0.0, -0.5, 1.0, 0.0, 0.0, 0.0], DRAW_ONCE,
 		func card(cd:CardData) -> void:
-			cd.add(cd.player.speed, 2)
+			cd.add(cd.player.speed, 3)
 			cd.add(cd.player.accel, 16)
 			cd.add_effect(&"+50% Knockback Taken", false, cd.player.damage_hook,
 				func effect(ed:EventHook.EventData) -> void:

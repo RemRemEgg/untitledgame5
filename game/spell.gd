@@ -10,13 +10,17 @@ var charges: float = 0.0
 var hold_duration := 0.0
 
 ## Default 1.5
-var cooldown := Stat.new(&"Spell CD", 2.0, 0.01, 9e9, false)
+var cooldown := Stat.new(&"Cast CD", 2.0, 0.01, 9e9, false)
 ## Default 1
-var max_charges := Stat.new(&"Spell Charges", 2.0, 1.0, 9e9)
+var max_charges := Stat.new(&"Cast Charges", 2.0, 1.0, 9e9)
 ## Default 1
-var potency := Stat.new(&"Spell Potency", 1.0, 0.01, 9e9)
+var power := Stat.new(&"Cast Strength", 1.0, 0.01, 9e9)
+## Default 1
+var time := Stat.new(&"Cast Duration", 1.0, 0.01, 9e9)
+## Default 1
+var size := Stat.new(&"Cast Size", 1.0, 0.01, 9e9)
 ## All stats
-var all_stats: Array[Stat] = [cooldown, max_charges, potency]
+var all_stats: Array[Stat] = [cooldown, max_charges, power, time, size]
 
 func reset_stats() -> void:
 	for stat in all_stats:
@@ -58,7 +62,9 @@ func cast(player: Player, is_chain: bool) -> void:
 	ed.is_chain = is_chain
 	player.spell_hook.execute(ed)
 	
-	ed.mult = potency.value * player.magic_potency.value
+	ed.mult = power.value_with(player.magic_power)
+	ed.time = time.value_with(player.magic_time)
+	ed.size = size.value_with(player.magic_size)
 	cast_hook.execute(ed)
 	hold_duration = 0.0
 
@@ -67,7 +73,9 @@ func hold(player: Player, delta: float) -> void:
 	var ed := EventHook.EventData.from_player(player)
 	ed.percent = hold_duration
 	ed.spell = self
-	ed.mult = potency.value * player.magic_potency.value
+	ed.mult = power.value_with(player.magic_power)
+	ed.time = time.value_with(player.magic_time)
+	ed.size = size.value_with(player.magic_size)
 	ed.delta = delta
 	hold_hook.execute(ed)
 	hold_duration += delta
@@ -77,7 +85,7 @@ func recalc_spider_graph(player: Player) -> void:
 	var spells := Stat.new(&"spells", 1)
 	spells.adder += cast_hook.get_effect_count()
 	Util.calculate_spider(spider, [
-		[potency, player.magic_potency], # strength
-		[spells], # spells
+		[power, player.magic_power, size, player.magic_size], # strength
+		[time, player.magic_time], # duration
 		[max_charges, cooldown, player.magic_cd] # casting
 	])

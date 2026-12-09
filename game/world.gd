@@ -255,7 +255,7 @@ func get_aoe_objects(pos: Vector3, radius: float, ignore_rids: Array[RID] = []) 
 	return objects
 
 
-func get_aoe_players(pos: Vector3, radius: float, ignore_players: Array[Player] = []) -> Array[Player]:
+func get_aoe_players(pos: Vector3, radius: float, ignore_players: Array[Player] = [], ignore_rids: Array[RID] = []) -> Array[Player]:
 	var dss: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	var shape := SphereShape3D.new()
 	var psqp := PhysicsShapeQueryParameters3D.new()
@@ -263,7 +263,8 @@ func get_aoe_players(pos: Vector3, radius: float, ignore_players: Array[Player] 
 	psqp.transform.origin = pos
 	shape.radius = radius
 	psqp.collision_mask = 0b0010_0010
-	psqp.exclude = ignore_players.map(func(p:Player) -> RID: return p.get_rid()) as Array[RID]
+	ignore_rids.append_array(ignore_players.map(func(p:Player) -> RID: return p.get_rid()) as Array[RID])
+	psqp.exclude = ignore_rids
 	var hits := dss.intersect_shape(psqp, 64)
 	
 	var objects: Array[Player] = []
@@ -274,20 +275,23 @@ func get_aoe_players(pos: Vector3, radius: float, ignore_players: Array[Player] 
 
 
 func create_explosion(pos: Vector3, radius: float, damage: float, knockback: float, ignore_rids: Array[RID] = [], source: Player = null) -> void:
-	var objects := get_aoe_objects(pos, radius, ignore_rids)
 	VFXHandler.spawn(VFXHandler.EXPLOSION, pos, [radius])
 	SFXHandler.play_world(SFXHandler.EXPLOSION, pos, (radius * 16.0) / (radius + 16.0))
 	
+	var exp_players := get_aoe_players(pos, radius, [], ignore_rids)
+	for obj in exp_players:
+		var dir := obj.global_position - pos
+		var length := dir.length_squared()
+		dir = (dir * radius * knockback) / (length + 0.1)
+		var de := DamageEvent.new(damage, dir, DamageEvent.TYPE_EXPLOSION)
+		de.source_entity = source
+		(obj as Player).take_damage_seralized.rpc(de.seralize())
+	
+	var objects := get_aoe_objects(pos, radius, ignore_rids)
 	for obj in objects:
 		var dir := obj.global_position - pos
 		var length := dir.length_squared()
 		dir = (dir * radius * knockback) / (length + 0.1)
-		
-		if obj is Player:
-			var de := DamageEvent.new(damage, dir, DamageEvent.TYPE_EXPLOSION)
-			de.source_entity = source
-			(obj as Player).take_damage_seralized.rpc(de.seralize())
-			continue
 		if obj is RigidBody3D:
 			if (obj as RigidBody3D).freeze: continue
 			(obj as RigidBody3D).apply_central_impulse.rpc(dir * 2.0)

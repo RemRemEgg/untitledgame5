@@ -58,8 +58,11 @@ class EventData:
 	var damage: DamageEvent
 	var proj_inst: Projectile
 	var hit_pb3d: PhysicsBody3D
+	
 	var spell: Spell
 	var is_chain: bool
+	var time: float
+	var size: float
 	
 	
 	static func from_player(p: Player) -> EventData:

@@ -19,7 +19,7 @@ static var AUTO_JOIN: bool = true
 ## Starts the game after clients are connected
 static var AUTO_START_GAME: bool = true
 ## Clients wont move or take damage to sudden death
-static var CLIENT_DUMMY: bool = false
+static var CLIENT_DUMMY: bool = true
 #endregion
 
 #region debugging options

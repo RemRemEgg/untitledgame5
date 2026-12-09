@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://b5r0t8pi8r5fv" path="res://game/levelbody.tscn" id="3_khog5"]
 [ext_resource type="PackedScene" uid="uid://cb5fuxbpu7mb6" path="res://rooms/roomgeo/light_orb.tscn" id="3_xi1u5"]
 [ext_resource type="Material" uid="uid://bgesf51sw86dh" path="res://shaders/world/solid_triplanar_fast.res" id="4_kvl3b"]
+[ext_resource type="Script" uid="uid://co62g75qamun2" path="res://game/levelbody.gd" id="5_pfwlm"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_h7y7y"]
 size = Vector3(3.999998, 8, 3.9999998)
@@ -18,16 +19,27 @@ size = Vector3(15.999997, 15.999998, 15.999989)
 [sub_resource type="BoxShape3D" id="BoxShape3D_qg35b"]
 size = Vector3(15.999997, 15.999998, 15.999989)
 
-[sub_resource type="BoxMesh" id="BoxMesh_h710d"]
-size = Vector3(15.999997, 15.999999, 15.99999)
+[sub_resource type="SceneReplicationConfig" id="SceneReplicationConfig_ail48"]
+properties/0/path = NodePath(".:position")
+properties/0/spawn = true
+properties/0/replication_mode = 2
+properties/1/path = NodePath(".:rotation")
+properties/1/spawn = true
+properties/1/replication_mode = 2
+properties/2/path = NodePath(".:linear_velocity")
+properties/2/spawn = true
+properties/2/replication_mode = 2
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1gya3"]
 size = Vector3(15.999997, 15.999999, 15.99999)
 
-[sub_resource type="BoxMesh" id="BoxMesh_beu37"]
-size = Vector3(15.999997, 15.999998, 15.999992)
+[sub_resource type="BoxMesh" id="BoxMesh_h710d"]
+size = Vector3(15.999997, 15.999999, 15.99999)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_w2gjx"]
+size = Vector3(15.999997, 15.999998, 15.999992)
+
+[sub_resource type="BoxMesh" id="BoxMesh_beu37"]
 size = Vector3(15.999997, 15.999998, 15.999992)
 
 [sub_resource type="TorusMesh" id="TorusMesh_qgqlj"]
@@ -44,6 +56,12 @@ size = Vector3(15.999991, 2, 15.999991)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_2fk2a"]
 size = Vector3(15.999991, 2, 15.999991)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_2xu3y"]
+size = Vector3(2, 16, 16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_7vmoq"]
+size = Vector3(2, 16, 16)
 
 [sub_resource type="BoxMesh" id="BoxMesh_bdki8"]
 size = Vector3(11.999993, 2, 11.999993)
@@ -62,12 +80,6 @@ size = Vector3(8, 48, 8)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_1kfsm"]
 size = Vector3(8, 48, 8)
-
-[sub_resource type="BoxMesh" id="BoxMesh_7vmoq"]
-size = Vector3(2, 16, 16)
-
-[sub_resource type="BoxShape3D" id="BoxShape3D_2xu3y"]
-size = Vector3(2, 16, 16)
 
 [node name="room" type="Node3D" unique_id=1177707274]
 script = ExtResource("1_mm11t")
@@ -88,352 +100,379 @@ transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -12,
 
 [node name="levelbody10" parent="." unique_id=1096154872 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -12, 6, -12)
-collision_mask = 17
 mass = 25.599987
 freeze = false
 is_static = false
 mesh = SubResource("BoxMesh_h7y7y")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_pfwlm")
 
 [node name="levelbody11" parent="." unique_id=1317413037 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, -11.999999, 6, 11.999999)
-collision_mask = 17
 mass = 25.599987
 freeze = false
 is_static = false
 mesh = SubResource("BoxMesh_h7y7y")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_pfwlm")
 
 [node name="levelbody12" parent="." unique_id=599282868 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 11.999998, 6, 11.999996)
-collision_mask = 17
 mass = 25.599987
 freeze = false
 is_static = false
 mesh = SubResource("BoxMesh_h7y7y")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_pfwlm")
 
 [node name="levelbody13" parent="." unique_id=1170719131 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.70710677, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, 0.70710677, 11.999996, 6, -12.000002)
-collision_mask = 17
 mass = 25.599987
 freeze = false
 is_static = false
 mesh = SubResource("BoxMesh_h7y7y")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_pfwlm")
 
-[node name="levelbody8" parent="." unique_id=823910465 instance=ExtResource("3_khog5")]
+[node name="levelbody8" type="RigidBody3D" parent="." unique_id=823910465]
 transform = Transform3D(-0.49999985, -0.5000001, -0.70710677, 0.70710695, -0.7071066, 0, -0.49999985, -0.5000001, 0.70710677, -9.536743e-07, -12, -9.536743e-07)
+collision_layer = 17
 collision_mask = 17
 mass = 819.19916
+freeze = true
+script = ExtResource("5_pfwlm")
 mesh = SubResource("BoxMesh_a84jb")
 material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_qg35b")
+metadata/_custom_type_script = "uid://co62g75qamun2"
+metadata/_edit_group_ = true
 
-[node name="levelbody9" parent="." unique_id=998215688 instance=ExtResource("3_khog5")]
-transform = Transform3D(-0.5, -0.49999997, -0.70710677, -0.70710677, 0.7071068, 0, 0.5, 0.49999997, -0.70710677, -9.536743e-07, -12, -9.536743e-07)
-collision_mask = 17
-mass = 819.19934
-mesh = SubResource("BoxMesh_h710d")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_1gya3")
-
-[node name="levelbody19" parent="." unique_id=1199038369 instance=ExtResource("3_khog5")]
-transform = Transform3D(-0.49999985, -0.5000001, -0.70710677, 0.70710695, -0.7071066, 0, -0.49999985, -0.5000001, 0.70710677, -9.536743e-07, 12, -9.536743e-07)
-collision_mask = 17
-mass = 819.19916
-mesh = SubResource("BoxMesh_a84jb")
-material = ExtResource("4_kvl3b")
+[node name="collider" type="CollisionShape3D" parent="levelbody8" unique_id=1407021296]
 shape = SubResource("BoxShape3D_qg35b")
 
-[node name="levelbody37" parent="." unique_id=1020579708 instance=ExtResource("3_khog5")]
-transform = Transform3D(-2.8212997e-07, 1, -4.371139e-08, 0, -4.371139e-08, -1, -1, -2.8212997e-07, 1.2332293e-14, -9.536743e-07, 12, -9.536743e-07)
-collision_mask = 17
-mass = 819.19934
-mesh = SubResource("BoxMesh_beu37")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_w2gjx")
+[node name="mesh" type="MeshInstance3D" parent="levelbody8/collider" unique_id=1331379362]
+transform = Transform3D(1, 0, 0, 2.9802322e-08, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_a84jb")
+skeleton = NodePath("../../../..")
 
-[node name="levelbody38" parent="." unique_id=54757712 instance=ExtResource("3_khog5")]
-transform = Transform3D(-2.8212997e-07, 1, -4.371139e-08, 0, -4.371139e-08, -1, -1, -2.8212997e-07, 1.2332293e-14, -9.536743e-07, -12, -9.536743e-07)
-collision_mask = 17
-mass = 819.19934
-mesh = SubResource("BoxMesh_beu37")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_w2gjx")
+[node name="sync" type="MultiplayerSynchronizer" parent="levelbody8" unique_id=1087935861]
+delta_interval = 3.0
+replication_config = SubResource("SceneReplicationConfig_ail48")
 
-[node name="levelbody20" parent="." unique_id=1906507914 instance=ExtResource("3_khog5")]
-transform = Transform3D(-0.5, -0.49999997, -0.70710677, -0.70710677, 0.7071068, 0, 0.5, 0.49999997, -0.70710677, -9.536743e-07, 12, -9.536743e-07)
-collision_mask = 17
-mass = 819.19934
-mesh = SubResource("BoxMesh_h710d")
-material = ExtResource("4_kvl3b")
+[node name="collider2" type="CollisionShape3D" parent="levelbody8" unique_id=102522276]
+transform = Transform3D(-0.5000002, 0.5000002, 0.70710665, 0.49999985, -0.4999999, 0.707107, 0.70710677, 0.7071067, 0, 0, 0, 0)
 shape = SubResource("BoxShape3D_1gya3")
+
+[node name="mesh2" type="MeshInstance3D" parent="levelbody8/collider2" unique_id=907563251]
+transform = Transform3D(1, 0, 0, -2.9802322e-08, 1, 0, 2.9802322e-08, 0, 1, 0, 0, 0)
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_h710d")
+skeleton = NodePath("../../../..")
+
+[node name="collider3" type="CollisionShape3D" parent="levelbody8" unique_id=438529030]
+transform = Transform3D(1, 0, 0, 2.9802322e-08, 1, 0, 0, 0, 0.99999994, 16.970568, -16.970558, 0)
+shape = SubResource("BoxShape3D_qg35b")
+
+[node name="mesh3" type="MeshInstance3D" parent="levelbody8/collider3" unique_id=558806647]
+transform = Transform3D(1, 2.9802322e-08, 0, 2.9802322e-08, 1, 0, 0, 0, 0.99999994, 0, 0, 0)
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_a84jb")
+skeleton = NodePath("../../../..")
+
+[node name="collider4" type="CollisionShape3D" parent="levelbody8" unique_id=1933884926]
+transform = Transform3D(0.50000006, -0.4999998, -0.707107, 0.5000003, -0.49999997, 0.7071066, -0.7071066, -0.70710695, 3.0908627e-08, 16.970568, -16.970558, 0)
+shape = SubResource("BoxShape3D_w2gjx")
+
+[node name="mesh4" type="MeshInstance3D" parent="levelbody8/collider4" unique_id=1409919337]
+transform = Transform3D(1, 0, 0, 0, 1, -5.9429526e-17, 0, -5.2410164e-21, 1, 0, 0, 0)
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_beu37")
+skeleton = NodePath("../../../..")
+
+[node name="collider5" type="CollisionShape3D" parent="levelbody8" unique_id=9404916]
+transform = Transform3D(0.50000006, -0.4999998, -0.707107, 0.5000003, -0.49999997, 0.7071066, -0.7071066, -0.70710695, 3.0908627e-08, 0, 0, 0)
+shape = SubResource("BoxShape3D_w2gjx")
+
+[node name="mesh5" type="MeshInstance3D" parent="levelbody8/collider5" unique_id=899518804]
+transform = Transform3D(1, 0, 0, 0, 1, -5.9429526e-17, 0, -5.2410164e-21, 1, 0, 0, 0)
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_beu37")
+skeleton = NodePath("../../..")
+
+[node name="collider6" type="CollisionShape3D" parent="levelbody8" unique_id=2014146364]
+transform = Transform3D(-0.5000002, 0.5000002, 0.70710665, 0.49999985, -0.4999999, 0.707107, 0.70710677, 0.7071067, 0, 16.970568, -16.970558, 0)
+shape = SubResource("BoxShape3D_1gya3")
+
+[node name="mesh6" type="MeshInstance3D" parent="levelbody8/collider6" unique_id=863132243]
+transform = Transform3D(1, 0, 0, -2.9802322e-08, 1, 0, 2.9802322e-08, 0, 1, 0, 0, 0)
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_h710d")
+skeleton = NodePath("../../..")
 
 [node name="levelbody7" parent="." unique_id=1203012129 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.994743, 0, 0.102402814, 0, 1, 0, -0.102402814, 0, 0.994743, 0, 0, 0)
-collision_mask = 17
 mass = 102.39998
 mesh = SubResource("TorusMesh_qgqlj")
-material = ExtResource("4_kvl3b")
 shape = SubResource("ConcavePolygonShape3D_qgqlj")
 
-[node name="levelbody15" parent="." unique_id=1397981510 instance=ExtResource("3_khog5")]
+[node name="levelbody15" type="RigidBody3D" parent="." unique_id=1397981510]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 0, -21, -15.627417)
+collision_layer = 17
 collision_mask = 17
 mass = 102.39989
+freeze = true
+script = ExtResource("5_pfwlm")
 mesh = SubResource("BoxMesh_eq28j")
 material = ExtResource("4_kvl3b")
+shape = SubResource("BoxShape3D_2fk2a")
+metadata/_custom_type_script = "uid://co62g75qamun2"
+metadata/_edit_group_ = true
+
+[node name="mesh" type="MeshInstance3D" parent="levelbody15" unique_id=1311136760]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_eq28j")
+skeleton = NodePath("../../..")
+
+[node name="collider" type="CollisionShape3D" parent="levelbody15" unique_id=1349796709]
 shape = SubResource("BoxShape3D_2fk2a")
 
-[node name="levelbody16" parent="." unique_id=257852576 instance=ExtResource("3_khog5")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 15.627417, -21, 0)
-collision_mask = 17
-mass = 102.39989
-mesh = SubResource("BoxMesh_eq28j")
-material = ExtResource("4_kvl3b")
+[node name="sync" type="MultiplayerSynchronizer" parent="levelbody15" unique_id=1857968905]
+delta_interval = 3.0
+replication_config = SubResource("SceneReplicationConfig_ail48")
+
+[node name="collider2" type="CollisionShape3D" parent="levelbody15" unique_id=1878838237]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.100506, 0, 0)
 shape = SubResource("BoxShape3D_2fk2a")
 
-[node name="levelbody17" parent="." unique_id=640475748 instance=ExtResource("3_khog5")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 0, -21, 15.627417)
-collision_mask = 17
-mass = 102.39989
+[node name="mesh2" type="MeshInstance3D" parent="levelbody15/collider2" unique_id=1147137124]
+material_override = ExtResource("4_kvl3b")
 mesh = SubResource("BoxMesh_eq28j")
-material = ExtResource("4_kvl3b")
+skeleton = NodePath("../../../..")
+
+[node name="collider3" type="CollisionShape3D" parent="levelbody15" unique_id=1030021197]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.100506, 0, 22.100506)
 shape = SubResource("BoxShape3D_2fk2a")
 
-[node name="levelbody18" parent="." unique_id=380347184 instance=ExtResource("3_khog5")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -15.627417, -21, 0)
-collision_mask = 17
-mass = 102.39989
+[node name="mesh3" type="MeshInstance3D" parent="levelbody15/collider3" unique_id=1348549361]
+material_override = ExtResource("4_kvl3b")
 mesh = SubResource("BoxMesh_eq28j")
-material = ExtResource("4_kvl3b")
+skeleton = NodePath("../../../..")
+
+[node name="collider4" type="CollisionShape3D" parent="levelbody15" unique_id=1495881062]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 22.100506)
 shape = SubResource("BoxShape3D_2fk2a")
 
-[node name="levelbody21" parent="." unique_id=399498855 instance=ExtResource("3_khog5")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 0, 0, -15.627417)
-collision_mask = 17
-mass = 102.39989
+[node name="mesh4" type="MeshInstance3D" parent="levelbody15/collider4" unique_id=1179432563]
+material_override = ExtResource("4_kvl3b")
 mesh = SubResource("BoxMesh_eq28j")
-material = ExtResource("4_kvl3b")
+skeleton = NodePath("../../../..")
+
+[node name="collider5" type="CollisionShape3D" parent="levelbody15" unique_id=687545682]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, 0)
 shape = SubResource("BoxShape3D_2fk2a")
 
-[node name="levelbody22" parent="." unique_id=483649989 instance=ExtResource("3_khog5")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 15.627417, 0, 0)
-collision_mask = 17
-mass = 102.39989
+[node name="mesh5" type="MeshInstance3D" parent="levelbody15/collider5" unique_id=734886297]
+material_override = ExtResource("4_kvl3b")
 mesh = SubResource("BoxMesh_eq28j")
-material = ExtResource("4_kvl3b")
+skeleton = NodePath("../../../..")
+
+[node name="collider6" type="CollisionShape3D" parent="levelbody15" unique_id=493951689]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.100506, 21, 0)
 shape = SubResource("BoxShape3D_2fk2a")
 
-[node name="levelbody23" parent="." unique_id=1745710400 instance=ExtResource("3_khog5")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 0, 0, 15.627417)
-collision_mask = 17
-mass = 102.39989
+[node name="mesh6" type="MeshInstance3D" parent="levelbody15/collider6" unique_id=311734763]
+material_override = ExtResource("4_kvl3b")
 mesh = SubResource("BoxMesh_eq28j")
-material = ExtResource("4_kvl3b")
+skeleton = NodePath("../../../..")
+
+[node name="collider7" type="CollisionShape3D" parent="levelbody15" unique_id=288711608]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.100506, 21, 22.100506)
 shape = SubResource("BoxShape3D_2fk2a")
+
+[node name="mesh7" type="MeshInstance3D" parent="levelbody15/collider7" unique_id=1345952943]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_eq28j")
+skeleton = NodePath("../../../..")
+
+[node name="collider8" type="CollisionShape3D" parent="levelbody15" unique_id=1332181500]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, 22.100506)
+shape = SubResource("BoxShape3D_2fk2a")
+
+[node name="mesh8" type="MeshInstance3D" parent="levelbody15/collider8" unique_id=58183605]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_eq28j")
+skeleton = NodePath("../../../..")
+
+[node name="collider9" type="CollisionShape3D" parent="levelbody15" unique_id=1799816931]
+transform = Transform3D(-0.7071069, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.7071069, 16, 5, 38.62742)
+shape = SubResource("BoxShape3D_2xu3y")
+
+[node name="mesh9" type="MeshInstance3D" parent="levelbody15/collider9" unique_id=609090378]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_7vmoq")
+skeleton = NodePath("../../../..")
+
+[node name="collider10" type="CollisionShape3D" parent="levelbody15" unique_id=129383373]
+transform = Transform3D(-0.7071069, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.7071069, 38.62742, 5, 16)
+shape = SubResource("BoxShape3D_2xu3y")
+
+[node name="mesh10" type="MeshInstance3D" parent="levelbody15/collider10" unique_id=1119911613]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_7vmoq")
+skeleton = NodePath("../../../..")
+
+[node name="collider11" type="CollisionShape3D" parent="levelbody15" unique_id=2015187587]
+transform = Transform3D(-0.7071069, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.7071069, 27.31371, 13, 27.31371)
+shape = SubResource("BoxShape3D_2xu3y")
+
+[node name="mesh11" type="MeshInstance3D" parent="levelbody15/collider11" unique_id=1557970666]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_7vmoq")
+skeleton = NodePath("../../../..")
+
+[node name="collider12" type="CollisionShape3D" parent="levelbody15" unique_id=998632098]
+transform = Transform3D(-0.7071069, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.7071069, 6.100506, 13, -16.526913)
+shape = SubResource("BoxShape3D_2xu3y")
+
+[node name="mesh12" type="MeshInstance3D" parent="levelbody15/collider12" unique_id=1961928107]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_7vmoq")
+skeleton = NodePath("../../../..")
+
+[node name="collider13" type="CollisionShape3D" parent="levelbody15" unique_id=713946954]
+transform = Transform3D(-0.7071069, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.7071069, -5.2132034, 13, -5.2132034)
+shape = SubResource("BoxShape3D_2xu3y")
+
+[node name="mesh13" type="MeshInstance3D" parent="levelbody15/collider13" unique_id=303533996]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_7vmoq")
+skeleton = NodePath("../../../..")
+
+[node name="collider14" type="CollisionShape3D" parent="levelbody15" unique_id=1072673744]
+transform = Transform3D(-0.7071069, 0, 0.70710677, 0, 1, 0, -0.70710677, 0, -0.7071069, -16.526913, 13, 6.100506)
+shape = SubResource("BoxShape3D_2xu3y")
+
+[node name="mesh14" type="MeshInstance3D" parent="levelbody15/collider14" unique_id=2082544358]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_7vmoq")
+skeleton = NodePath("../../../..")
+
+[node name="collider15" type="CollisionShape3D" parent="levelbody15" unique_id=369215528]
+transform = Transform3D(-0.7071067, 0, -0.70710695, 0, 1, 0, 0.70710695, 0, -0.7071067, -16.526913, 13, 16)
+shape = SubResource("BoxShape3D_2xu3y")
+
+[node name="mesh15" type="MeshInstance3D" parent="levelbody15/collider15" unique_id=967071727]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_7vmoq")
+skeleton = NodePath("../../../..")
+
+[node name="collider16" type="CollisionShape3D" parent="levelbody15" unique_id=968758813]
+transform = Transform3D(-0.7071067, 0, -0.70710695, 0, 1, 0, 0.70710695, 0, -0.7071067, -5.2132034, 5, 27.31371)
+shape = SubResource("BoxShape3D_2xu3y")
+
+[node name="mesh16" type="MeshInstance3D" parent="levelbody15/collider16" unique_id=1064241218]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_7vmoq")
+skeleton = NodePath("../../../..")
+
+[node name="collider17" type="CollisionShape3D" parent="levelbody15" unique_id=710284899]
+transform = Transform3D(-0.7071067, 0, -0.70710695, 0, 1, 0, 0.70710695, 0, -0.7071067, 6.100506, 5, 38.62742)
+shape = SubResource("BoxShape3D_2xu3y")
+
+[node name="mesh17" type="MeshInstance3D" parent="levelbody15/collider17" unique_id=330209538]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_7vmoq")
+skeleton = NodePath("../../../..")
+
+[node name="collider18" type="CollisionShape3D" parent="levelbody15" unique_id=656119294]
+transform = Transform3D(-0.7071067, 0, -0.70710695, 0, 1, 0, 0.70710695, 0, -0.7071067, 38.62742, 5, 6.100506)
+shape = SubResource("BoxShape3D_2xu3y")
+
+[node name="mesh18" type="MeshInstance3D" parent="levelbody15/collider18" unique_id=1572053756]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_7vmoq")
+skeleton = NodePath("../../../..")
+
+[node name="collider19" type="CollisionShape3D" parent="levelbody15" unique_id=1694588815]
+transform = Transform3D(-0.7071067, 0, -0.70710695, 0, 1, 0, 0.70710695, 0, -0.7071067, 16, 5, -16.526913)
+shape = SubResource("BoxShape3D_2xu3y")
+
+[node name="mesh19" type="MeshInstance3D" parent="levelbody15/collider19" unique_id=778228722]
+material_override = ExtResource("4_kvl3b")
+mesh = SubResource("BoxMesh_7vmoq")
+skeleton = NodePath("../../../..")
 
 [node name="levelbody25" parent="." unique_id=1123481573 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 12.2132, 1, 12.2132015)
-collision_mask = 17
 mass = 57.599937
 mesh = SubResource("BoxMesh_bdki8")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_f6rh5")
 
 [node name="levelbody26" parent="." unique_id=223740515 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -12.213203, 1, -12.2132015)
-collision_mask = 17
 mass = 57.599937
 mesh = SubResource("BoxMesh_bdki8")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_f6rh5")
 
 [node name="levelbody27" parent="." unique_id=276665960 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -12.213203, 1, 12.2132015)
-collision_mask = 17
 mass = 57.599937
 mesh = SubResource("BoxMesh_bdki8")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_f6rh5")
 
 [node name="levelbody28" parent="." unique_id=582513769 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 12.2132, 1, -12.2132015)
-collision_mask = 17
 mass = 57.599937
 mesh = SubResource("BoxMesh_bdki8")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_f6rh5")
 
 [node name="levelbody33" parent="." unique_id=2072423216 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 16.2132, -23, 16.213202)
-collision_mask = 17
 mass = 57.599937
 mesh = SubResource("BoxMesh_bdki8")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_f6rh5")
 
 [node name="levelbody34" parent="." unique_id=1224748479 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -16.213203, -23, -16.213202)
-collision_mask = 17
 mass = 57.599937
 mesh = SubResource("BoxMesh_bdki8")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_f6rh5")
 
 [node name="levelbody35" parent="." unique_id=1657029286 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -16.213203, -23, 16.213202)
-collision_mask = 17
 mass = 57.599937
 mesh = SubResource("BoxMesh_bdki8")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_f6rh5")
 
 [node name="levelbody36" parent="." unique_id=1425221543 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 16.2132, -23, -16.213202)
-collision_mask = 17
 mass = 57.599937
 mesh = SubResource("BoxMesh_bdki8")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_f6rh5")
-
-[node name="levelbody24" parent="." unique_id=1733630651 instance=ExtResource("3_khog5")]
-transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, -15.627417, 0, 0)
-collision_mask = 17
-mass = 102.39989
-mesh = SubResource("BoxMesh_eq28j")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_2fk2a")
 
 [node name="levelbody14" parent="." unique_id=567629439 instance=ExtResource("3_khog5")]
 transform = Transform3D(0.70710677, 0, -0.70710677, 0, 1, 0, 0.70710677, 0, 0.70710677, 0, 0, 0)
-collision_mask = 17
 mass = 255.99991
 mesh = SubResource("BoxMesh_iowv4")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_qp08u")
 
 [node name="levelbody29" parent="." unique_id=566300884 instance=ExtResource("3_khog5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, 19)
-collision_mask = 17
 mass = 614.4
 mesh = SubResource("BoxMesh_3emkh")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_1kfsm")
 
 [node name="levelbody30" parent="." unique_id=888644603 instance=ExtResource("3_khog5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19, 0, -19)
-collision_mask = 17
 mass = 614.4
 mesh = SubResource("BoxMesh_3emkh")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_1kfsm")
 
 [node name="levelbody31" parent="." unique_id=1508064037 instance=ExtResource("3_khog5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, -19)
-collision_mask = 17
 mass = 614.4
 mesh = SubResource("BoxMesh_3emkh")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_1kfsm")
 
 [node name="levelbody32" parent="." unique_id=1320334928 instance=ExtResource("3_khog5")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 0, 19)
-collision_mask = 17
 mass = 614.4
 mesh = SubResource("BoxMesh_3emkh")
-material = ExtResource("4_kvl3b")
 shape = SubResource("BoxShape3D_1kfsm")
-
-[node name="levelbody68" parent="." unique_id=1259023548 instance=ExtResource("3_khog5")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -16, -16, 23)
-collision_mask = 17
-mass = 102.4
-mesh = SubResource("BoxMesh_7vmoq")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_2xu3y")
-
-[node name="levelbody69" parent="." unique_id=1217676647 instance=ExtResource("3_khog5")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 16, -16, 23)
-collision_mask = 17
-mass = 102.4
-mesh = SubResource("BoxMesh_7vmoq")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_2xu3y")
-
-[node name="levelbody70" parent="." unique_id=996299778 instance=ExtResource("3_khog5")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, -8, 23)
-collision_mask = 17
-mass = 102.4
-mesh = SubResource("BoxMesh_7vmoq")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_2xu3y")
-
-[node name="levelbody71" parent="." unique_id=652357096 instance=ExtResource("3_khog5")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 16, -8, -23)
-collision_mask = 17
-mass = 102.4
-mesh = SubResource("BoxMesh_7vmoq")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_2xu3y")
-
-[node name="levelbody72" parent="." unique_id=1577208094 instance=ExtResource("3_khog5")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0, -8, -23)
-collision_mask = 17
-mass = 102.4
-mesh = SubResource("BoxMesh_7vmoq")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_2xu3y")
-
-[node name="levelbody73" parent="." unique_id=1494133786 instance=ExtResource("3_khog5")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -16, -8, -23)
-collision_mask = 17
-mass = 102.4
-mesh = SubResource("BoxMesh_7vmoq")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_2xu3y")
-
-[node name="levelbody74" parent="." unique_id=488506910 instance=ExtResource("3_khog5")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -23, -8, -16)
-collision_mask = 17
-mass = 102.4
-mesh = SubResource("BoxMesh_7vmoq")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_2xu3y")
-
-[node name="levelbody75" parent="." unique_id=1301895442 instance=ExtResource("3_khog5")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -23, -16, 0)
-collision_mask = 17
-mass = 102.4
-mesh = SubResource("BoxMesh_7vmoq")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_2xu3y")
-
-[node name="levelbody76" parent="." unique_id=1136914709 instance=ExtResource("3_khog5")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, -23, -16, 16)
-collision_mask = 17
-mass = 102.4
-mesh = SubResource("BoxMesh_7vmoq")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_2xu3y")
-
-[node name="levelbody77" parent="." unique_id=156336215 instance=ExtResource("3_khog5")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 23, -16, 16)
-collision_mask = 17
-mass = 102.4
-mesh = SubResource("BoxMesh_7vmoq")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_2xu3y")
-
-[node name="levelbody78" parent="." unique_id=1036808792 instance=ExtResource("3_khog5")]
-transform = Transform3D(-1, 0, -1.509958e-07, 0, 1, 0, 1.509958e-07, 0, -1, 23, -16, -16)
-collision_mask = 17
-mass = 102.4
-mesh = SubResource("BoxMesh_7vmoq")
-material = ExtResource("4_kvl3b")
-shape = SubResource("BoxShape3D_2xu3y")

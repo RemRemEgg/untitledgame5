@@ -35,7 +35,8 @@ func card_selection_time() -> void:
 	Game.player.deck_weights[Card.DECK_INIT] = 0.0
 	if Network.round_count == 0: # first card draw
 		new_draw().set_weights({Card.DECK_INIT:1.0}).set_exclusive(true).set_max_cards(2)
-		new_draw().set_weights({Card.DECK_SPELL:1.0}).set_exclusive(true)
+		new_draw().set_weights({Card.DECK_SPELL:1.0}).set_exclusive(true).set_max_cards(3)
+		new_draw().set_weights({Card.DECK_PLAYER:1.0}).set_exclusive(true).set_max_cards(3)
 	else:
 		# artifact draws
 		if Network.self_player.losses in [4, 8, 16, 32, 64, 128]:

@@ -85,7 +85,7 @@ static func load_all_fields() -> void:
 						(body as Player).velocity *= (1.0 + 1.5*field.strength) ** delta
 			
 			MINE:
-				const TRIGGER_DELAY := 0.25
+				const TRIGGER_DELAY := 0.5
 				var fdata := load_field(&"mine", i)
 				fdata.shape = SPHERE
 				fdata.spawn_effect = func spawn(field:Field) -> void:

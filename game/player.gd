@@ -98,10 +98,14 @@ var melee_cd := Stat.new(&"Melee CD", 0.4, 0.01, 9e9, false)
 var melee_damage := Stat.new(&"Melee Damage", 20.0)
 ## Default 1.0
 var magic_cd := Stat.new(&"All Spell CD", 1.0, 0.01, 9e9, false)
-## [b]Multiplier[/b] for all spell potency. Default 1.0
-var magic_potency := Stat.new(&"All Spell Potency", 1.0, 0.0, 9e9)
+## Adder & Multiplier. Default 0 & 1
+var magic_power := Stat.new(&"All Cast Strength", 0.0, 0.01, 9e9)
+## Adder & Multiplier. Default 0 & 1
+var magic_time := Stat.new(&"All Cast Duration", 0.0, 0.01, 9e9)
+## Adder & Multiplier. Default 0 & 1
+var magic_size := Stat.new(&"All Cast Size", 0.0, 0.01, 9e9)
 ## All stats
-var all_stats: Array[Stat] = [max_health, armor_density, armor_regen, speed, accel, jump, max_jumps, max_stamina, melee_cd, melee_damage, magic_cd, magic_potency]
+var all_stats: Array[Stat] = [max_health, armor_density, armor_regen, speed, accel, jump, max_jumps, max_stamina, melee_cd, melee_damage, magic_cd, magic_power, magic_time, magic_size]
 
 ## Hook for player shooting their gun
 ## [codeblock]func(n:int, p:Player) -> void:[/codeblock]

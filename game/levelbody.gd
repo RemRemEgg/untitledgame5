@@ -80,21 +80,18 @@ func _ready() -> void:
 			sync.queue_free()
 		
 		var mo := $mesh as MeshInstance3D
-		mo.position = Vector3(randf(), randf(), randf())*0.003
+		if mo: mo.position = Vector3(randf(), randf(), randf())*0.003
 
 
 func update_display() -> void:
-	if has_node("mesh"):
-		var m := $mesh as MeshInstance3D
-		
-		if !mesh: return
-		m.mesh = mesh
-		
-		if !material: match bodytype:
-			Type.SOLID: material = preload("res://shaders/world/solid_triplanar_fast.res")
-			Type.SCAFFOLD: material = preload("res://shaders/world/scaffold.res")
-			Type.BREAKABLE: material = preload("res://shaders/world/breakable.res")
-		m.material_override = material
+	if !material: match bodytype:
+		Type.SOLID: material = preload("res://shaders/world/solid_triplanar_fast.res")
+		Type.SCAFFOLD: material = preload("res://shaders/world/scaffold.res")
+		Type.BREAKABLE: material = preload("res://shaders/world/breakable.res")
+	
+	for sub_mesh: MeshInstance3D in find_children("*", "MeshInstance3D"):
+		sub_mesh.mesh = mesh
+		sub_mesh.material_override = material
 
 
 func update_bodytype() -> void:
