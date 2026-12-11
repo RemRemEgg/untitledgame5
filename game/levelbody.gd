@@ -79,7 +79,7 @@ func _ready() -> void:
 			remove_child(sync)
 			sync.queue_free()
 		
-		var mo := $mesh as MeshInstance3D
+		var mo := get_node(^"mesh") as MeshInstance3D
 		if mo: mo.position = Vector3(randf(), randf(), randf())*0.003
 
 
@@ -89,8 +89,9 @@ func update_display() -> void:
 		Type.SCAFFOLD: material = preload("res://shaders/world/scaffold.res")
 		Type.BREAKABLE: material = preload("res://shaders/world/breakable.res")
 	
-	for sub_mesh: MeshInstance3D in find_children("*", "MeshInstance3D", false):
-		sub_mesh.mesh = mesh
+	for sub_mesh: MeshInstance3D in find_children("*", "MeshInstance3D"):
+		if sub_mesh.get_parent() == self:
+			sub_mesh.mesh = mesh
 		sub_mesh.material_override = material
 
 

@@ -41,8 +41,9 @@ func _process(_delta: float) -> void:
 	var mouse := get_global_mouse_position()
 	var margin := 12.0
 	var current_hover: CardIcon
+	var is_vis := is_visible()
 	for ico:CardIcon in card_list.get_children():
-		if (mouse.x > ico.global_position.x + margin && mouse.y > ico.global_position.y + margin &&\
+		if is_vis && (mouse.x > ico.global_position.x + margin && mouse.y > ico.global_position.y + margin &&\
 				mouse.x < ico.global_position.x + ico.size.x - margin && mouse.y < ico.global_position.y + ico.size.y - margin):
 			ico.modulate = Color.WHITE
 			current_hover = ico

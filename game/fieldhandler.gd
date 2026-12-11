@@ -91,6 +91,11 @@ static func load_all_fields() -> void:
 				fdata.spawn_effect = func spawn(field:Field) -> void:
 					var vfx := VFXHandler.spawn_local(VFXHandler.AREA_MINE, field.global_position, [field.radius, field.time])
 					field.visuals.append(vfx)
+					
+					field.get_parent().remove_child(field)
+					vfx.add_child(field)
+					field.transform = Transform3D()
+					
 					var pre_scale := field.scale
 					field.scale = Vector3.ONE * 0.05
 					field.create_tween().tween_property(field, ^"scale", pre_scale, 1.0)
@@ -98,12 +103,14 @@ static func load_all_fields() -> void:
 				fdata.idle_effect = func idle(field:Field, delta:float) -> void:
 					if field.time > TRIGGER_DELAY:
 						for visual in field.visuals:
-							visual.rotate_y(delta * 0.1)
-							visual.scale = field.scale
+							var vc0 := visual.get_child(0)
+							vc0.rotate_y(delta * 0.1)
+							vc0.scale = field.scale
 					else:
 						for visual in field.visuals:
-							visual.rotate_y(-delta*5.0)
-							visual.scale = field.scale
+							var vc0 := visual.get_child(0)
+							vc0.rotate_y(delta * -5.0)
+							vc0.scale = field.scale
 				
 				fdata.body_effect = func effect(field:Field, body:PhysicsBody3D, delta:float) -> void:
 					if field.time <= TRIGGER_DELAY: return
@@ -141,8 +148,11 @@ static func load_all_fields() -> void:
 				fdata.effect_world = true
 				fdata.shape = SPHERE
 				fdata.spawn_effect = func spawn(field:Field) -> void:
-					var vfx := VFXHandler.spawn_local(VFXHandler.AREA_SPHERE, field.global_position, [Color.CORNFLOWER_BLUE, field.radius, field.time])
+					var vfx := VFXHandler.spawn_local(VFXHandler.AREA_WIND, field.global_position, [field.radius, field.time])
 					field.visuals.append(vfx)
+					vfx.transform = field.transform
+					vfx.rotate_object_local(Vector3.RIGHT, PI/2.0)
+					#vfx.ori
 				fdata.body_effect = func effect(field:Field, body:PhysicsBody3D, delta:float) -> void:
 					if body is Player:
 						(body as Player).velocity += delta * field.strength * -field.global_basis.z

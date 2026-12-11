@@ -6,6 +6,7 @@ enum {
 	PARTICLE_BURST, ## [scale]
 	AREA_SPHERE, ## <color> <radius> <duration>
 	AREA_MINE, ## <radius> <duration>
+	AREA_WIND, ## <radius> <duration>
 	BLOCK_BREAK, ## <basis> <size> <amount>
 	EXPLOSION, ## <size>
 	PLAYER_DEATH, ## <uuid> [scale]
@@ -24,6 +25,7 @@ static func load_all_effects() -> void:
 			PARTICLE_BURST: load_effect(&"particle_burst", i)
 			AREA_SPHERE: load_effect(&"shockwave", i)
 			AREA_MINE: load_effect(&"mine", i)
+			AREA_WIND: load_effect(&"wind", i)
 			BLOCK_BREAK: load_effect(&"block_break", i)
 			EXPLOSION: load_effect(&"explosion", i)
 			PLAYER_DEATH: load_effect(&"player_death", i)
@@ -77,13 +79,17 @@ static func spawn_local(effect_id: int, pos: Vector3, data: Array) -> Node3D:
 			vfx.scale *= data[1]
 			vfx.material_override = vfx.material_override.duplicate()
 			(vfx.material_override as ShaderMaterial).set_shader_parameter(&"modulo", data[0] as Color)
-			
 		
 		AREA_MINE:
+			vfx = quick_setup(effect_id, pos) as LevelBody
+			vfx.get_tree().create_timer(data[1]).timeout.connect(vfx.queue_free)
+			vfx.scale *= data[0]
+			#vfx.material_override = vfx.material_override.duplicate()
+		
+		AREA_WIND:
 			vfx = quick_setup(effect_id, pos) as MeshInstance3D
 			vfx.get_tree().create_timer(data[1]).timeout.connect(vfx.queue_free)
 			vfx.scale *= data[0]
-			vfx.material_override = vfx.material_override.duplicate()
 		
 		BLOCK_BREAK:
 			vfx = quick_setup(effect_id, pos) as GPUParticles3D

@@ -678,49 +678,160 @@ static func register_all_cards() -> void:
 
 
 	#region deck magic
-	register_card(&"BLIN", &"Blood Infusion", &"A prick of the finger should suffice",
-		DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], null,
+	## progression
+	register_card(&"APRN", &"Apprentice", &"",
+		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
 		func card(cd:CardData) -> void:
-			cd.mult(cd.player.max_health, 0.8)
-			cd.mult(cd.player.magic_cd, 0.85)
-			cd.add(cd.player.magic_power, 0.4)
-			cd.add(cd.player.magic_size, 0.4)
+			cd.mult(cd.player.magic_cd, 0.8)
+	)
+	register_card(&"MAGE", &"Mage", &"",
+		DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"APRN"),
+		func card(cd:CardData) -> void:
+			cd.add(cd.player.magic_power, 0.25)
+			cd.add(cd.player.magic_size, 0.25)
+			cd.add(cd.player.magic_time, 0.25)
 	)
 
-	register_card(&"MEDT", &"Meditate", &"Let go or be dragged",
-		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], null,
+	register_card(&"WZRD", &"Wizard", &"",
+		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(&"MAGE", NOT(&"SORC"), NOT(&"WRLK"), NOT(&"WZRD")),
 		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true;
-			cd.add(cd.player.max_health, 20)
-			cd.mult(cd.selected_spell.cooldown, 0.85)
-			cd.add(cd.selected_spell.time, 0.2)
-			cd.add(cd.selected_spell.power, 0.2)
+			cd.mult(cd.player.magic_power, 0.85)
+			cd.mult(cd.player.magic_time, 0.85)
+			cd.mult(cd.player.magic_size, 0.85)
+			cd.add_description(&"+1 Cast Charges", true)
+			cd.add(cd.player.spell_1.max_charges, 1, false)
+			cd.add(cd.player.spell_2.max_charges, 1, false)
+			cd.add_effect(&"Chain casting has a 50% chance to not consume charges", true, cd.player.spell_hook,
+				func effect(ed:EventHook.EventData) -> void:
+					if ed.is_chain && randf() > 0.5: ed.spell.cast(ed.player, true)
+			)
 	)
-
+	register_card(&"WRLK", &"Warlock", &"",
+		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(&"MAGE", NOT(&"SORC"), NOT(&"WRLK"), NOT(&"WZRD")),
+		func card(cd:CardData) -> void:
+			cd.mult(cd.player.magic_cd, 0.6)
+			cd.mult(cd.player.magic_power, 1.15)
+			cd.mult(cd.player.magic_time, 1.15)
+			cd.mult(cd.player.magic_size, 1.15)
+			cd.add_effect(&"Casting costs 25% current hp", false, cd.player.spell_hook,
+				func effect(ed:EventHook.EventData) -> void:
+					ed.player.health *= 0.75
+			)
+	)
+	register_card(&"SORC", &"Sorcerer", &"",
+		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(&"MAGE", NOT(&"SORC"), NOT(&"WRLK"), NOT(&"WZRD")),
+		func card(cd:CardData) -> void:
+			cd.add_effect(&"Remove delay between chain casts", true, cd.player.spell_hook,
+				func effect(ed:EventHook.EventData) -> void:
+					if ed.is_chain: ed.player.magic_timer = 0.5
+			)
+			cd.add_description(&"Slightly lower chain casting window", false)
+	)
+	
+	## clockwise
 	register_card(&"BOTM", &"Blessing of the Monk", &"",
 		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], ALL(NOT(&"BOTM"),NOT(&"BOTW"),NOT(&"BOTN"),&"MEDT"),
 		func card(cd:CardData) -> void:
 			cd.use_spell_selection = true
-			cd.add(cd.player.max_health, 30)
-			cd.mult(cd.player.magic_time, 1.5)
+			cd.mult(cd.player.magic_time, 1.3)
 			cd.add(cd.selected_spell.max_charges, 1)
+			cd.mult(cd.player.magic_size, 0.8)
 	)
-
 	register_card(&"BOTW", &"Blessing of the Wizard", &"",
 		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], ALL(NOT(&"BOTM"),NOT(&"BOTW"),NOT(&"BOTN"),&"MEDT"),
 		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_power, 1.25)
+			cd.mult(cd.player.magic_power, 1.3)
 			cd.mult(cd.player.magic_cd, .75)
+			cd.add(cd.player.magic_time, 0.8)
 	)
-
 	register_card(&"BOTN", &"Blessing of the Necromancer", &"[i]breath of the nild[/i]",
 		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], ALL(NOT(&"BOTM"),NOT(&"BOTW"),NOT(&"BOTN"),&"MEDT"),
 		func card(cd:CardData) -> void:
-			cd.add(cd.player.max_health, -30)
-			cd.mult(cd.player.magic_size, 1.75)
-			cd.mult(cd.player.magic_cd, 0.75)
+			cd.mult(cd.player.magic_size, 1.5)
+			cd.mult(cd.player.max_health, 0.8)
+			cd.mult(cd.player.magic_power, 0.8)
+	)
+	
+	## counter clockwise
+	register_card(&"DNSE", &"Condense", &"[i]condesnse![/i]",
+		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+		func card(cd:CardData) -> void:
+			cd.use_spell_selection = true
+			cd.mult(cd.selected_spell.power, 1.7)
+			cd.mult(cd.selected_spell.max_charges, 0.0)
+			cd.mult(cd.selected_spell.size, 0.7)
+			cd.add(cd.selected_spell.cooldown, 1.0)
+	)
+	register_card(&"PRST", &"Persist", &"",
+		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+		func card(cd:CardData) -> void:
+			cd.use_spell_selection = true
+			cd.mult(cd.selected_spell.time, 1.5)
+			cd.mult(cd.selected_spell.power, 0.7)
+			cd.add(cd.selected_spell.cooldown, 0.5)
+	)
+	register_card(&"BLOM", &"Bloom", &"",
+		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+		func card(cd:CardData) -> void:
+			cd.use_spell_selection = true
+			cd.mult(cd.selected_spell.size, 1.5)
+			cd.mult(cd.selected_spell.time, 0.7)
+			cd.add(cd.selected_spell.cooldown, 0.5)
+	)
+	
+	## push
+	register_card(&"BDUP", &"Buildup", &"",
+		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
+		func card(cd:CardData) -> void:
+			cd.use_spell_selection = true
+			cd.add(cd.selected_spell.size, 0.25)
+			cd.add(cd.selected_spell.power, 0.25)
+			cd.mult(cd.selected_spell.time, 0.85)
+	)
+	register_card(&"DSTL", &"Distill", &"",
+		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
+		func card(cd:CardData) -> void:
+			cd.use_spell_selection = true
+			cd.add(cd.selected_spell.time, 0.25)
+			cd.add(cd.selected_spell.power, 0.25)
+			cd.mult(cd.selected_spell.size, 0.85)
+	)
+	register_card(&"SWLL", &"Swell", &"",
+		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
+		func card(cd:CardData) -> void:
+			cd.use_spell_selection = true
+			cd.add(cd.selected_spell.time, 0.25)
+			cd.add(cd.selected_spell.size, 0.25)
+			cd.mult(cd.selected_spell.power, 0.85)
+	)
+	
+	## pull
+	register_card(&"EXPD", &"Expand", &"",
+		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
+		func card(cd:CardData) -> void:
+			cd.use_spell_selection = true
+			cd.add(cd.selected_spell.size, 0.3)
+			cd.mult(cd.selected_spell.power, 0.9)
+			cd.mult(cd.selected_spell.time, 0.9)
+	)
+	register_card(&"LNGR", &"Linger", &"",
+		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
+		func card(cd:CardData) -> void:
+			cd.use_spell_selection = true
+			cd.add(cd.selected_spell.time, 0.3)
+			cd.mult(cd.selected_spell.power, 0.9)
+			cd.mult(cd.selected_spell.size, 0.9)
+	)
+	register_card(&"NRGZ", &"Energize", &"",
+		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
+		func card(cd:CardData) -> void:
+			cd.use_spell_selection = true
+			cd.add(cd.selected_spell.power, 0.3)
+			cd.mult(cd.selected_spell.time, 0.9)
+			cd.mult(cd.selected_spell.size, 0.9)
 	)
 
+	## cooldown
 	register_card(&"MASO", &"Masochist", &"",
 		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.1, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
 		func card(cd:CardData) -> void:
@@ -731,116 +842,72 @@ static func register_all_cards() -> void:
 					cd.player.magic_cd.mult_temp(1.0 / (amo * ed.mult * 3.0 + 1.0), 2.0, ed.mult)
 			)
 	)
-
-	register_card(&"APRN", &"Apprentice", &"",
-		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
-		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_cd, 0.8)
-	)
-
-	register_card(&"MAGE", &"Mage", &"",
-		DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"APRN"),
-		func card(cd:CardData) -> void:
-			cd.add(cd.player.magic_power, 0.42)
-			cd.add(cd.player.magic_size, 0.42)
-			cd.add(cd.player.magic_time, 0.42)
-	)
-
-	register_card(&"SORC", &"Sorcerer", &"",
-		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"MAGE", NOT(&"WRLK")),
-		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_power, 0.6)
-			cd.add_description(&"+1 Cast Charges", true)
-			cd.add(cd.player.spell_1.max_charges, 1, false)
-			cd.add(cd.player.spell_2.max_charges, 1, false)
-			cd.add_effect(&"Chain casting has a 50% chance to not consume charges", true, cd.player.spell_hook,
-				func effect(ed:EventHook.EventData) -> void:
-					if ed.is_chain && randf() > 0.5: ed.spell.cast(ed.player, true)
-			)
-	)
-
-	register_card(&"WRLK", &"Warlock", &"",
-		DECK_MAGIC, RARITY_EPIC, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"MAGE", NOT(&"SORC")),
-		func card(cd:CardData) -> void:
-			cd.mult(cd.player.magic_cd, 0.7)
-			cd.mult(cd.player.magic_power, 1.3)
-			cd.mult(cd.player.magic_time, 1.3)
-			cd.mult(cd.player.magic_size, 1.3)
-			cd.add_effect(&"Casting costs 30% current hp", false, cd.player.spell_hook,
-				func effect(ed:EventHook.EventData) -> void:
-					ed.player.health *= 0.7
-			)
-	)
-
-	register_card(&"MCHN", &"Mythical Chains", &"",
-		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], ALL(DRAW_ONCE, &"MAGE"),
-		func card(cd:CardData) -> void:
-			cd.add_description(&"Slightly lower chain casting window", false)
-			cd.add_effect(&"Remove delay between chain casts", true, cd.player.spell_hook,
-				func effect(ed:EventHook.EventData) -> void:
-					if ed.is_chain: ed.player.magic_timer = 0.5
-			)
-	)
-
-	register_card(&"FSRD", &"Fast Reader", &"",
-		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true
-			cd.mult(cd.selected_spell.cooldown, 0.7)
-			cd.mult(cd.selected_spell.power, 0.9)
-	)
-
-	register_card(&"BDUP", &"Buildup", &"",
-		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true
-			cd.add(cd.selected_spell.size, 0.5)
-			cd.add(cd.selected_spell.time, 0.5)
-			cd.add(cd.selected_spell.cooldown, 0.3)
-	)
-
-	register_card(&"FOCS", &"Focus", &"",
-		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true
-			cd.mult(cd.selected_spell.size, 0.65)
-			cd.add(cd.selected_spell.power, 1.0)
-			cd.add(cd.selected_spell.cooldown, 0.5)
-	)
-
-	register_card(&"QKCS", &"Quick Cast", &"",
-		DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
-		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true
-			cd.add(cd.selected_spell.max_charges, 1.0)
-			cd.mult(cd.selected_spell.cooldown, 0.8)
-			cd.mult(cd.selected_spell.time, 0.85)
-	)
-
-	register_card(&"DNSE", &"Condense", &"[i]condesnse![/i]",
-		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
-		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true
-			cd.mult(cd.selected_spell.power, 1.75)
-			cd.mult(cd.selected_spell.max_charges, 0.0)
-			cd.mult(cd.selected_spell.size, 0.75)
-			cd.add(cd.selected_spell.cooldown, 1.0)
-	)
-
 	register_card(&"BMAW", &"Blood Magic", &"Alchemical wizardry!",
 		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
 		func card(cd:CardData) -> void:
 			cd.mult(cd.player.magic_cd, 0.7)
-			cd.add(cd.player.max_health, -25)
+			cd.mult(cd.player.max_health, 0.85)
+	)
+	register_card(&"MEDT", &"Meditate", &"Let go or be dragged",
+		DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], null,
+		func card(cd:CardData) -> void:
+			cd.use_spell_selection = true;
+			cd.add(cd.player.max_health, 25)
+			cd.mult(cd.selected_spell.cooldown, 0.9)
 	)
 
+	## charges
 	register_card(&"TRNS", &"Transmutation", &"",
 		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
 		func card(cd:CardData) -> void:
-			cd.use_spell_selection = true
-			cd.add(cd.selected_spell.max_charges, 2.0)
-			cd.mult(cd.gun.clip_size, 0.5)
+			cd.add_description(&"+1 Cast Charges", true)
+			cd.add(cd.player.spell_1.max_charges, 1, false)
+			cd.add(cd.player.spell_2.max_charges, 1, false)
+			cd.mult(cd.gun.clip_size, 0.6)
 	)
+	register_card(&"BIST", &"Bisect", &"",
+		DECK_MAGIC, RARITY_RARE, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+		func card(cd:CardData) -> void:
+			cd.add_description(&"x2 Cast Charges", true)
+			cd.mult(cd.player.spell_1.max_charges, 2, false)
+			cd.mult(cd.player.spell_2.max_charges, 2, false)
+			cd.mult(cd.player.magic_power, 0.75)
+			cd.mult(cd.player.magic_time, 0.75)
+			cd.mult(cd.player.magic_size, 0.75)
+	)
+
+	#register_card(&"BLIN", &"Blood Infusion", &"A prick of the finger should suffice",
+		#DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [.77, 0.0, 0.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.mult(cd.player.max_health, 0.8)
+			#cd.mult(cd.player.magic_cd, 0.85)
+			#cd.add(cd.player.magic_power, 0.3)
+	#)
+	#register_card(&"FSRD", &"Fast Reader", &"",
+		#DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.use_spell_selection = true
+			#cd.mult(cd.selected_spell.cooldown, 0.7)
+			#cd.mult(cd.selected_spell.power, 0.9)
+			#cd.mult(cd.selected_spell.time, 0.9)
+			#cd.mult(cd.selected_spell.size, 0.9)
+	#)
+	#register_card(&"FOCS", &"Focus", &"",
+		#DECK_MAGIC, RARITY_COMMON, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], null,
+		#func card(cd:CardData) -> void:
+			#cd.use_spell_selection = true
+			#cd.mult(cd.selected_spell.size, 0.80)
+			#cd.add(cd.selected_spell.power, 0.5)
+			#cd.add(cd.selected_spell.cooldown, 0.2)
+	#)
+	#register_card(&"QKCS", &"Quick Cast", &"",
+		#DECK_MAGIC, RARITY_UNUSUAL, STYLE_BASIC, [1.0, 0.3, 0.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+		#func card(cd:CardData) -> void:
+			#cd.use_spell_selection = true
+			#cd.add(cd.selected_spell.max_charges, 1.0)
+			#cd.mult(cd.selected_spell.cooldown, 0.8)
+			#cd.mult(cd.selected_spell.time, 0.85)
+	#)
 	#endregion
 
 
@@ -973,9 +1040,9 @@ static func register_all_cards() -> void:
 			cd.add_spell_cast_effect(&"[Spell] [Field] Spawn a windstorm that pushes objects", true,
 				func effect(ed:EventHook.EventData) -> void:
 					var trans := ed.player.camera.global_transform
-					var radius := 10.0 * ed.size
+					var radius := 8.0 * ed.size
 					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -(radius + 2.0)
-					FieldHandler.spawn(FieldHandler.WIND, trans, radius, ed.time * 6.0, ed.mult * 2.0)
+					FieldHandler.spawn(FieldHandler.WIND, trans, radius, ed.time * 2.0, ed.mult * 2.0)
 			)
 	)
 
@@ -1043,7 +1110,7 @@ static func register_all_cards() -> void:
 					var trans := Transform3D.IDENTITY
 					trans.origin = ed.position
 					var radius := 10.0 * ed.size
-					trans.origin = ed.player.global_position + -ed.player.camera.global_basis.z * -(radius + 2.0)
+					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -(radius + 2.0)
 					FieldHandler.spawn(FieldHandler.MINE, trans, radius, ed.time * 15.0, ed.mult)
 			)
 	)
@@ -1110,9 +1177,20 @@ static func register_all_cards() -> void:
 		func card(cd:CardData) -> void:
 			cd.add(cd.player.speed, 3)
 			cd.add(cd.player.accel, 16)
-			cd.add_effect(&"+50% Knockback Taken", false, cd.player.damage_hook,
+			cd.add_effect(&"+15% Knockback Taken", false, cd.player.damage_hook,
 				func effect(ed:EventHook.EventData) -> void:
-					ed.damage.knockback *= 1.5 ** ed.mult
+					ed.damage.knockback *= 1.15 ** ed.mult
+			)
+	)
+
+	register_card(&"HEVY", &"Heavy", &"Now with 10% less Speed per Speed!",
+		DECK_PLAYER, RARITY_COMMON, STYLE_BASIC, [0.0, -0.5, 1.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+		func card(cd:CardData) -> void:
+			cd.add(cd.player.speed, -2)
+			cd.add(cd.player.accel, -8)
+			cd.add_effect(&"-25% Knockback Taken", false, cd.player.damage_hook,
+				func effect(ed:EventHook.EventData) -> void:
+					ed.damage.knockback *= 0.75 ** ed.mult
 			)
 	)
 

@@ -357,7 +357,7 @@ func update_spells(delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
 		var iemm := event as InputEventMouseMotion
-		var sens := 0.333 if is_use_alt else 1.0
+		var sens := 0.48 if is_use_alt else 1.0
 		var delta_y := deg_to_rad(-iemm.relative.x * 0.2 * sens)
 		rotate_y(delta_y)
 		camera.rotation.x = clampf(deg_to_rad(-iemm.relative.y * 0.2 * sens) + camera.rotation.x, -PI/2, PI/2)
@@ -415,7 +415,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				var trans := camera.global_transform
 				var radius := 8.0
 				trans.origin = global_position + camera.global_basis.z * -(radius + 4.0)
-				FieldHandler.spawn(FieldHandler.ELECTRICITY, trans, radius, 10.0, 10.0)
+				#FieldHandler.spawn(FieldHandler.ELECTRICITY, trans, radius, 10.0, 10.0)
+				#FieldHandler.spawn(FieldHandler.MINE, trans, radius, 10.0, 1.0)
+				FieldHandler.spawn(FieldHandler.WIND, trans, radius, 10.0, 1.0)
 
 
 func dash() -> void:
