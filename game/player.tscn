@@ -14,15 +14,25 @@ height = 2.9
 length = 0.75
 slide_on_slope = true
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_d631c"]
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_4fto2"]
 resource_local_to_scene = true
 render_priority = 16
 shader = ExtResource("2_d631c")
 shader_parameter/color = Color(0, 0, 0, 1)
 
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wkljg"]
+resource_local_to_scene = true
+next_pass = SubResource("ShaderMaterial_4fto2")
+transparency = 1
+cull_mode = 1
+no_depth_test = true
+shading_mode = 0
+albedo_color = Color(0, 1, 1, 0.5019608)
+stencil_flags = 2
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4fto2"]
 resource_local_to_scene = true
-next_pass = SubResource("ShaderMaterial_d631c")
+next_pass = SubResource("StandardMaterial3D_wkljg")
 albedo_color = Color(0, 1, 1, 1)
 metallic_specular = 0.0
 roughness = 0.0

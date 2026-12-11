@@ -43,16 +43,21 @@ func set_data(data: Network.PlayerInfo) -> void:
 	camera.current = true
 	player_model = $player_model as PlayerModel
 
-	var col := (data.color + Color.WHITE*0.25) / 1.25
 	var mat := player_model.material as StandardMaterial3D
-	mat.albedo_color = data.color
-	mat.emission = data.color
-	(mat.next_pass as ShaderMaterial).set_shader_parameter(&"color", Vector3(col.r, col.g, col.b))
+	set_material_colors(mat, data.color)
 
 	($nametag as Label3D).visible = false
 	hud = $camera/hud as HUD
 	uuid = data.uuid
 
+func set_material_colors(mat: StandardMaterial3D, color: Color) -> Color:
+	mat.albedo_color = color
+	mat.emission = color
+	(mat.next_pass as StandardMaterial3D).albedo_color = color
+	(mat.next_pass as StandardMaterial3D).albedo_color.a = 0.06
+	var col := (color + Color.WHITE*0.25) / 1.25
+	(mat.next_pass.next_pass as ShaderMaterial).set_shader_parameter(&"color", Vector3(col.r, col.g, col.b))
+	return col
 
 var cards: Dictionary[Card, int]
 var deck_weights: Dictionary[CardDeck, float]
@@ -328,10 +333,10 @@ func spectator_process(delta: float) -> void:
 func update_spells(delta: float) -> void:
 	var is_use_s1 := Input.is_action_pressed(&"magic_1")
 	var is_use_s2 := Input.is_action_pressed(&"magic_2")
-	
+
 	if !is_use_s1: spell_1.process(self, delta)
 	if !is_use_s2: spell_2.process(self, delta)
-	
+
 	if is_use_s1:
 		if Input.is_action_just_pressed(&"magic_1") && ( (last_magic == 0 && magic_timer <= 0.75) || (magic_timer <= 0.0) ):
 			var cast_success := spell_1.attempt_cast(self, last_magic == 0 && magic_timer > 0.0)
@@ -340,7 +345,7 @@ func update_spells(delta: float) -> void:
 				is_holding_spell = true
 		if is_holding_spell:
 			spell_1.hold(self, delta)
-		
+
 	elif is_use_s2:
 		if Input.is_action_just_pressed(&"magic_2") && ( (last_magic == 1 && magic_timer <= 0.75) || (magic_timer <= 0.0) ):
 			var cast_success := spell_2.attempt_cast(self, last_magic == 1 && magic_timer > 0.0)
@@ -349,7 +354,7 @@ func update_spells(delta: float) -> void:
 				is_holding_spell = true
 		if is_holding_spell:
 			spell_2.hold(self, delta)
-			
+
 	else:
 		is_holding_spell = false
 
@@ -561,11 +566,11 @@ func take_damage(de: DamageEvent) -> void:
 	if de.source_entity:
 		last_damage_uuid = de.source_uuid
 		last_damage_stamp = time_survived
-	
+
 	# calculate dr
 	var dr_mult := lerpf(0.05, 0.25, armor/armor_density.value)
 	if armor <= 0.0: dr_mult = 1.0
-	
+
 	# armor break & damage
 	var armor_broke := armor > 0.0 && armor-de.amount <= 0.0
 	armor = maxf(armor - de.amount, 0.0)
@@ -573,7 +578,7 @@ func take_damage(de: DamageEvent) -> void:
 		ed = EventHook.EventData.from_player(self)
 		ed.damage = de
 		armor_break_hook.execute(ed)
-	
+
 	# armor dr & health damage
 	de.amount *= dr_mult
 	health -= de.amount

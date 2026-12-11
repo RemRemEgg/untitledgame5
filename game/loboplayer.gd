@@ -6,10 +6,8 @@ func _init() -> void: pass
 func set_data(data: Network.PlayerInfo) -> void:
 	player_model = $player_model as PlayerModel
 	
-	var col := (data.color + Color.WHITE*0.5) / 1.5
 	var mat := player_model.material as StandardMaterial3D
-	mat.albedo_color = data.color
-	(mat.next_pass as ShaderMaterial).set_shader_parameter(&"color", Vector3(col.r, col.g, col.b))
+	var col := set_material_colors(mat, data.color)
 	
 	($nametag as Label3D).text = data.name
 	($nametag as Label3D).modulate = col
