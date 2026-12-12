@@ -413,6 +413,7 @@ static func register_all_cards() -> void:
 		func card(cd:CardData) -> void:
 			cd.add_description(&"Inverts the direction of your knockback", true)
 			cd.mult(cd.proj.knockback, -1, false)
+			cd.add(cd.proj.knockback, 25)
 	)
 
 	register_card(&"LBRL", &"Long barrel", &"me when i see femboys",
@@ -1188,7 +1189,7 @@ static func register_all_cards() -> void:
 		func card(cd:CardData) -> void:
 			cd.add(cd.player.speed, -2)
 			cd.add(cd.player.accel, -8)
-			cd.add_effect(&"-25% Knockback Taken", false, cd.player.damage_hook,
+			cd.add_effect(&"-25% Knockback Taken", true, cd.player.damage_hook,
 				func effect(ed:EventHook.EventData) -> void:
 					ed.damage.knockback *= 0.75 ** ed.mult
 			)

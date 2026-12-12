@@ -25,7 +25,6 @@ size = Vector3(12, 2, 16)
 script = ExtResource("1_uqlii")
 
 [node name="bounds_visualizer" parent="." unique_id=204469094 instance=ExtResource("2_idk10")]
-skeleton = NodePath("")
 
 [node name="light_orb" parent="." unique_id=1194668116 instance=ExtResource("3_n01jd")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.606623, -12, 0)

@@ -11,9 +11,9 @@ var load_call: Callable
 
 #region auto setup options
 ## Enables auto setup options
-static var AUTO_SETUP: bool = false
+static var AUTO_SETUP: bool = true
 ## Game will fullscreen
-static var AUTO_FULLSCREEN: bool = false
+static var AUTO_FULLSCREEN: bool = 1
 ## Local instances will connect to eachother
 static var AUTO_JOIN: bool = true
 ## Starts the game after clients are connected
@@ -46,7 +46,7 @@ func _ready() -> void:
 	AUTO_CARD_SELECT = AUTO_CARD_SELECT && DEBUG
 	AUTO_LEVEL_LOAD = AUTO_LEVEL_LOAD && DEBUG
 	
-	self.print(&"Boot 3DR V.0.1.0")
+	self.print(&"Boot 3DR V.0.1.1")
 
 
 func _process(_delta: float) -> void:

@@ -85,7 +85,7 @@ static func load_all_fields() -> void:
 						(body as Player).velocity *= (1.0 + 1.5*field.strength) ** delta
 			
 			MINE:
-				const TRIGGER_DELAY := 0.5
+				const TRIGGER_DELAY := 0.4
 				var fdata := load_field(&"mine", i)
 				fdata.shape = SPHERE
 				fdata.spawn_effect = func spawn(field:Field) -> void:
@@ -120,7 +120,7 @@ static func load_all_fields() -> void:
 				
 				fdata.end_effect = func end(field:Field) -> void:
 					var rt := field.strength ** 0.5
-					Game.world.create_explosion(field.global_position, field.radius, 24.0*rt, 32.0*rt)
+					Game.world.create_explosion(field.global_position, field.radius, 64.0*rt, 8.0*rt)
 			
 			HEAL:
 				var fdata := load_field(&"heal", i)

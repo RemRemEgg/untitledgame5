@@ -214,14 +214,14 @@ mesh = SubResource("BoxMesh_hgnhh")
 shape = SubResource("BoxShape3D_n70kb")
 
 [node name="levelbody91" parent="." unique_id=99388528 instance=ExtResource("4_r06ph")]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.8582873, -2.2045455, 7.1092834)
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 7.8582873, -2.2045455, 7.4092836)
 mass = 669.7687
 health = 50.0
 mesh = SubResource("BoxMesh_nsqdq")
 shape = SubResource("BoxShape3D_tylly")
 
 [node name="levelbody92" parent="." unique_id=738764727 instance=ExtResource("4_r06ph")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.679213, -2.2045455, -7.8907166)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.979213, -2.2045455, -7.8907166)
 mass = 607.5
 health = 50.0
 mesh = SubResource("BoxMesh_cvwgg")

@@ -34,12 +34,12 @@ properties/2/replication_mode = 2
 
 [node name="room" type="Node3D" unique_id=1177707274]
 script = ExtResource("1_cnehl")
+rotation_type = 3
 
 [node name="bounds_visualizer" parent="." unique_id=204469094 instance=ExtResource("2_cnehl")]
 
 [node name="light_orb" parent="." unique_id=1194668116 instance=ExtResource("3_bpwc1")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 10, 0)
-visible = false
 
 [node name="levelbody4" parent="." unique_id=371467810 instance=ExtResource("3_iofc4")]
 transform = Transform3D(0.9, 0, 0, 0, 0.9, 0, 0, 0, 0.9, 0, 0, 0)

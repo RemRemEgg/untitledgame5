@@ -2,6 +2,7 @@
 
 [sub_resource type="SystemFont" id="SystemFont_u28ct"]
 font_names = PackedStringArray("Consolas")
+subpixel_positioning = 0
 
 [resource]
 default_font = SubResource("SystemFont_u28ct")

@@ -47,6 +47,7 @@ TabContainer/styles/panel = SubResource("StyleBoxFlat_q43x7")
 TabContainer/styles/tabbar_background = SubResource("StyleBoxTexture_p6p3q")
 
 [node name="info" type="BoxContainer" unique_id=653032974]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
