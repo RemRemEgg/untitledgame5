@@ -22,13 +22,19 @@ static var half_rooms: Array[PackedScene]
 
 
 var is_sudden_death: bool = false
-@onready var sd_walls: Node3D = $sd_walls as Node3D
-@onready var levelgeo: Node3D = $levelgeo as Node3D
-@onready var bounds: Node3D = $bounds as Node3D
-@onready var players: Node3D = $players as Node3D
-@onready var projectiles: Node3D = $projectiles as Node3D
-@onready var visuals: Node3D = $visuals as Node3D
-@onready var sounds: Node3D = $sounds as Node3D
+@onready var sd_walls: Node3D = $sd_walls
+@onready var levelgeo: Node3D = $levelgeo
+@onready var bounds: Node3D = $bounds
+@onready var players: Node3D = $players
+@onready var projectiles: Node3D = $projectiles
+@onready var visuals: Node3D = $visuals
+@onready var sounds: Node3D = $sounds
+
+static var AOE_SHAPE: SphereShape3D
+static var AOE_PSQP: PhysicsShapeQueryParameters3D
+static var AOE_RESULT: PhysicsIntersectShapeResult3D
+static var RAY_PRQP: PhysicsRayQueryParameters3D
+static var RAY_RESULT: PhysicsIntersectRayResult3D
 
 signal reset_sd()
 
@@ -42,7 +48,15 @@ static func _static_init() -> void:
 		if file_name.get_extension() == &"tscn":
 			half_rooms.append(load(&"res://rooms/half/%s" % file_name) as PackedScene)
 			print(&"Load room %s" % half_rooms.back())
-
+	
+	AOE_SHAPE = SphereShape3D.new()
+	AOE_PSQP = PhysicsShapeQueryParameters3D.new()
+	AOE_PSQP.shape = AOE_SHAPE
+	AOE_RESULT = PhysicsIntersectShapeResult3D.new()
+	AOE_RESULT.max_intersections = 64
+	
+	RAY_PRQP = PhysicsRayQueryParameters3D.new()
+	RAY_RESULT = PhysicsIntersectRayResult3D.new()
 
 func _ready() -> void:
 	Game.world = self
@@ -239,37 +253,35 @@ const HLAYER_SMALL: Array[bool] = [
 
 func get_aoe_objects(pos: Vector3, radius: float, ignore_rids: Array[RID] = []) -> Array[PhysicsBody3D]:
 	var dss: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var shape := SphereShape3D.new()
-	var psqp := PhysicsShapeQueryParameters3D.new()
-	psqp.shape = shape
-	psqp.transform.origin = pos
-	shape.radius = radius
-	psqp.collision_mask = 0b0011_0011
-	psqp.exclude = ignore_rids
-	var hits := dss.intersect_shape(psqp, 64)
 	
+	AOE_PSQP.transform.origin = pos
+	AOE_SHAPE.radius = radius
+	AOE_PSQP.collision_mask = 0b0011_0011
+	AOE_PSQP.exclude = ignore_rids
+	if !dss.intersect_shape_into(AOE_PSQP, AOE_RESULT): return []
+	
+	var hits := AOE_RESULT.get_intersection_count()
 	var objects: Array[PhysicsBody3D] = []
-	for hit in hits:
-		var colc := hit[&"collider"] as PhysicsBody3D
+	for i in hits:
+		var colc := AOE_RESULT.get_collider(i)
 		if colc: objects.append(colc)
 	return objects
 
 
 func get_aoe_players(pos: Vector3, radius: float, ignore_players: Array[Player] = [], ignore_rids: Array[RID] = []) -> Array[Player]:
 	var dss: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var shape := SphereShape3D.new()
-	var psqp := PhysicsShapeQueryParameters3D.new()
-	psqp.shape = shape
-	psqp.transform.origin = pos
-	shape.radius = radius
-	psqp.collision_mask = 0b0010_0010
-	ignore_rids.append_array(ignore_players.map(func(p:Player) -> RID: return p.get_rid()) as Array[RID])
-	psqp.exclude = ignore_rids
-	var hits := dss.intersect_shape(psqp, 64)
 	
+	AOE_PSQP.transform.origin = pos
+	AOE_SHAPE.radius = radius
+	AOE_PSQP.collision_mask = 0b0010_0010
+	ignore_rids.append_array(ignore_players.map(func(p:Player) -> RID: return p.get_rid()) as Array[RID])
+	AOE_PSQP.exclude = ignore_rids
+	if !dss.intersect_shape_into(AOE_PSQP, AOE_RESULT): return []
+	
+	var hits := AOE_RESULT.get_intersection_count()
 	var objects: Array[Player] = []
-	for hit in hits:
-		var colc := hit[&"collider"] as Player
+	for i in hits:
+		var colc := AOE_RESULT.get_collider(i) as Player
 		if colc: objects.append(colc)
 	return objects
 
@@ -280,27 +292,27 @@ func create_explosion(pos: Vector3, radius: float, damage: float, knockback: flo
 	
 	var exp_players := get_aoe_players(pos, radius, [], ignore_rids)
 	for obj in exp_players:
-		var dir := obj.global_position - pos
-		var length := dir.length_squared()
-		dir = (dir * radius * knockback) / (length + 0.1)
-		var de := DamageEvent.new(damage, dir, DamageEvent.TYPE_EXPLOSION)
+		var dir := get_explosion_direction(pos, obj.global_position, radius) * knockback
+		var de := DamageEvent.new(damage, dir * knockback, DamageEvent.TYPE_EXPLOSION)
 		de.source_entity = source
 		(obj as Player).take_damage_seralized.rpc(de.seralize())
 	
 	var objects := get_aoe_objects(pos, radius, ignore_rids)
 	for obj in objects:
-		var dir := obj.global_position - pos
-		var length := dir.length_squared()
-		dir = (dir * radius * knockback) / (length + 0.1)
 		if obj is RigidBody3D:
 			if (obj as RigidBody3D).freeze: continue
+			var dir := get_explosion_direction(pos, obj.global_position, radius) * knockback
 			(obj as RigidBody3D).apply_central_impulse.rpc(dir * 2.0)
+
+func get_explosion_direction(origin: Vector3, target_pos: Vector3, radius: float) -> Vector3:
+	var dir := target_pos - origin
+	var length := dir.length_squared()
+	return (dir * radius) / (length + 0.1)
 
 
 func has_line(start: Vector3, end: Vector3, mask: int = MASK_WORLD) -> bool:
 	var dss: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
-	var prqp := PhysicsRayQueryParameters3D.new()
-	prqp.collision_mask = mask
-	prqp.from = start
-	prqp.to = end
-	return dss.intersect_ray(prqp).is_empty()
+	RAY_PRQP.collision_mask = mask
+	RAY_PRQP.from = start
+	RAY_PRQP.to = end
+	return dss.intersect_ray_into(RAY_PRQP, RAY_RESULT)

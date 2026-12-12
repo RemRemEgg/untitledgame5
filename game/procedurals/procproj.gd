@@ -22,6 +22,9 @@ static var count: int = 0
 
 var psqp: PhysicsShapeQueryParameters3D
 var prqp: PhysicsRayQueryParameters3D
+var ray_result: PhysicsIntersectRayResult3D
+var motion_result: PhysicsCastMotionResult3D
+var rest_result: PhysicsGetRestInfoResult3D
 var shape: SphereShape3D
 var mesh: SphereMesh
 var shader_mat: StandardMaterial3D
@@ -77,6 +80,9 @@ func _init() -> void:
 	psqp.collision_mask = 0b0110
 	prqp = PhysicsRayQueryParameters3D.new()
 	prqp.collision_mask = 0b0001
+	ray_result = PhysicsIntersectRayResult3D.new()
+	motion_result = PhysicsCastMotionResult3D.new()
+	rest_result = PhysicsGetRestInfoResult3D.new()
 
 
 func create_projectile() -> Projectile:
@@ -112,43 +118,38 @@ func update(proj: Projectile, delta: float) -> void:
 	
 	prqp.from = proj.global_position
 	prqp.to = prqp.from + proj.velocity*delta
-	var r_col := dss.intersect_ray(prqp)
 	var r_dist := 1.0
-	var h_pos := Vector3.ZERO
-	if !r_col.is_empty():
-		h_pos = r_col[&"position"] as Vector3
-		r_dist = Util.vec3_inv_lerp(prqp.from, prqp.to, h_pos)
+	var ray_hit := dss.intersect_ray_into(prqp, ray_result)
+	if ray_hit:
+		r_dist = Util.vec3_inv_lerp(prqp.from, prqp.to, ray_result.position)
 	
 	psqp.transform = proj.transform
 	psqp.motion = proj.velocity * delta * r_dist
-	var s_dist := dss.cast_motion(psqp)[1]
+	var motion_hit := dss.cast_motion_into(psqp, motion_result)
 	
-	var dist := delta*s_dist*r_dist
+	var dist := delta * motion_result.unsafe_fraction * r_dist
 	proj.transform.origin += proj.velocity * dist
 	proj.velocity += Vector3(0.0, -32.0, 0.0) * dist
 	
-	if s_dist < 1.0: # hit entity before wall
+	if motion_hit: # hit entity before wall
 		psqp.transform = proj.transform
-		if proj.time == 0.0: psqp.exclude = [proj.ownr.get_rid()]
-		var hits := dss.get_rest_info(psqp)
-		if proj.time == 0.0: psqp.exclude = []
-		if !hits.is_empty():
-			var cid := hits[&"collider_id"] as int
-			var colc := instance_from_id(cid) as PhysicsBody3D
+		if proj.time == 0.0: psqp.exclude = [proj.ownr.get_rid()] # prevent self hit
+		if dss.get_rest_info_into(psqp, rest_result):
+			var colc := instance_from_id(rest_result.collider_id) as PhysicsBody3D
 			if colc is Entity:
-				var normal: Vector3 = r_col.get(&"normal", -proj.velocity.normalized()) as Vector3
+				var normal := (ray_result.normal) if ray_hit else (-proj.velocity.normalized())
 				hit_entity(proj, colc as Entity, normal)
-	elif h_pos: # hit wall
-		var colc: Variant = r_col[&"collider"]
+		if proj.time == 0.0: psqp.exclude = [] # undo self hit prevention
+	
+	elif ray_hit: # hit wall
+		var colc := ray_result.collider
 		if colc is PhysicsBody3D:
 			var pb3d := colc as PhysicsBody3D
-			var normal: Vector3 = r_col.get(&"normal", -proj.velocity.normalized()) as Vector3
-			bounce(proj, pb3d, normal)
 			if pb3d is LevelBody:
 				var lvlb: LevelBody = colc as LevelBody
-				var pos := r_col.get(&"position", lvlb.global_position) as Vector3
-				pos -= lvlb.global_position
+				var pos := ray_result.position - lvlb.global_position
 				lvlb.take_proj_hit.rpc_id(1, proj.damage, proj.velocity.normalized() * (proj.knockback + 5.0) * proj.strength, pos)
+			bounce(proj, pb3d, ray_result.normal)
 	
 	proj.time += dist
 

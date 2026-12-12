@@ -1,6 +1,5 @@
 @warning_ignore("missing_tool")
-class_name LightOrb
-extends LevelBody
+class_name LightOrb extends LevelBody
 
 
 var rng: RandomNumberGenerator
@@ -12,7 +11,7 @@ func _ready() -> void:
 	rng.seed = roundi(global_position.x + global_position.y + global_position.z)
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	super(delta)
 	
 	time += delta

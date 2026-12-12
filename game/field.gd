@@ -10,7 +10,7 @@ var visuals: Array[Node3D]
 var delta_buffer := 0.0
 
 func _process(delta: float) -> void:
-	visuals.assign(visuals.filter(func(v:Node3D) -> bool: return v && is_instance_valid(v)))
+	visuals.assign(visuals.filter(func(v:Variant) -> bool: return v && is_instance_valid(v)))
 	
 	if data.idle_effect:
 		data.idle_effect.call(self, delta)
@@ -26,7 +26,8 @@ func _process(delta: float) -> void:
 
 
 @rpc("any_peer", "call_local", "reliable")
-func sync_time(new_time: float) -> void:
+func sync_time(new_time: float, allow_greater := false) -> void:
+	if new_time > time && !allow_greater: return
 	time = new_time
 
 

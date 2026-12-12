@@ -11,12 +11,13 @@ var uuid: int = 0
 var camera: Camera3D
 var player_model: PlayerModel
 const NODEPTH_ALPHA: float = 0.25
-@onready var collider: CollisionShape3D = $collider as CollisionShape3D
+@onready var collider: CollisionShape3D = $collider
 @onready var hud: HUD
-@onready var cards_menu: CardsMenu = $camera/ui3d_container/ui3d_vp/cards_menu as CardsMenu
-@onready var proj_spawner: MultiplayerSpawner = $proj_spawner as MultiplayerSpawner
-@onready var healthbar: Sprite3D = $nametag/healthbar as Sprite3D
-@onready var armorbar: Sprite3D = $nametag/armorbar as Sprite3D
+@onready var cards_menu: CardsMenu = $camera/ui3d_container/ui3d_vp/cards_menu
+@onready var proj_spawner: MultiplayerSpawner = $proj_spawner
+var nametag: Label3D
+@onready var healthbar: Sprite3D = $nametag/healthbar
+@onready var armorbar: Sprite3D = $nametag/armorbar
 @onready var health_gradient := (healthbar.texture as GradientTexture2D).gradient
 @onready var armor_gradient := (armorbar.texture as GradientTexture2D).gradient
 
@@ -37,6 +38,7 @@ var melee_shape: SphereShape3D
 var melee_psqp: PhysicsShapeQueryParameters3D
 var melee_timer: float = -1.0
 var melee_exclude: Array[RID]
+var rest_result: PhysicsGetRestInfoResult3D
 
 func set_data(data: Network.PlayerInfo) -> void:
 	camera = $camera as Camera3D
@@ -45,16 +47,17 @@ func set_data(data: Network.PlayerInfo) -> void:
 
 	var mat := player_model.material as StandardMaterial3D
 	set_material_colors(mat, data.color)
-
-	($nametag as Label3D).visible = false
+	
+	nametag = $nametag as Label3D
+	nametag.visible = false
 	hud = $camera/hud as HUD
 	uuid = data.uuid
 
 func set_material_colors(mat: StandardMaterial3D, color: Color) -> Color:
 	mat.albedo_color = color
 	mat.emission = color
-	(mat.next_pass as StandardMaterial3D).albedo_color = color
-	(mat.next_pass as StandardMaterial3D).albedo_color.a = 0.06
+	(mat.next_pass as StandardMaterial3D).albedo_color = color * 0.5
+	(mat.next_pass as StandardMaterial3D).albedo_color.a = 0.08
 	var col := (color + Color.WHITE*0.25) / 1.25
 	(mat.next_pass.next_pass as ShaderMaterial).set_shader_parameter(&"color", Vector3(col.r, col.g, col.b))
 	return col
@@ -181,11 +184,12 @@ func _ready() -> void:
 	slide_psqp.exclude = [get_rid()]
 	slide_psqp.shape = slide_shape
 	slide_psqp.collision_mask = World.MASK_ALL
+	rest_result = PhysicsGetRestInfoResult3D.new()
 
 	Network.add_proj_spawner(proj_spawner, true)
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	for stat in all_stats:
 		stat.update(delta)
 
@@ -213,11 +217,9 @@ func _process(delta: float) -> void:
 		slide_psqp.exclude = [get_rid()]
 
 		for i in 2:
-			var rest := dss.get_rest_info(slide_psqp)
-			if rest:
-				var normal := rest[&"normal"] as Vector3
-				var cid := rest[&"collider_id"] as int
-				var colc := instance_from_id(cid) as PhysicsBody3D
+			if dss.get_rest_info_into(slide_psqp, rest_result):
+				var normal := rest_result.normal
+				var colc := instance_from_id(rest_result.collider_id) as PhysicsBody3D
 				slide_psqp.exclude = [get_rid(), colc.get_rid()]
 
 				var dot := minf(velocity.dot(normal), 0.0)
@@ -225,7 +227,7 @@ func _process(delta: float) -> void:
 
 				velocity -= dot * normal
 				if slide_vfx_timer <= 0.0:
-					VFXHandler.spawn(VFXHandler.PLAYER_SLIDE, rest[&"point"] + normal*0.1, [uuid, velocity])
+					VFXHandler.spawn(VFXHandler.PLAYER_SLIDE, rest_result.point + normal*0.1, [uuid, velocity])
 					slide_vfx_timer = 0.0
 				velocity += normal * delta * 32.0
 			else: break
@@ -421,8 +423,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				var radius := 8.0
 				trans.origin = global_position + camera.global_basis.z * -(radius + 4.0)
 				#FieldHandler.spawn(FieldHandler.ELECTRICITY, trans, radius, 10.0, 10.0)
-				#FieldHandler.spawn(FieldHandler.MINE, trans, radius, 10.0, 1.0)
-				FieldHandler.spawn(FieldHandler.WIND, trans, radius, 10.0, 1.0)
+				FieldHandler.spawn(FieldHandler.MINE, trans, radius, 10.0, 1.0)
+				#FieldHandler.spawn(FieldHandler.WIND, trans, radius, 10.0, 1.0)
 
 
 func dash() -> void:
@@ -461,10 +463,8 @@ func melee(vel: Vector3) -> void:
 	var bonus := velocity.length_squared()
 	bonus = bonus / (bonus + (64.0**2))
 	melee_shape.radius = 1.2 + bonus*1.2
-	var rest := dss.get_rest_info(melee_psqp)
-	if !rest.is_empty():
-		var cid := rest[&"collider_id"] as int
-		var colc := instance_from_id(cid) as PhysicsBody3D
+	if dss.get_rest_info_into(melee_psqp, rest_result):
+		var colc := instance_from_id(rest_result.collider_id) as PhysicsBody3D
 		melee_exclude.append(colc.get_rid())
 		if colc is Player:
 			var pl := colc as Player
@@ -475,34 +475,31 @@ func melee(vel: Vector3) -> void:
 			hud.hit_marker_timer = 0.15
 			SFXHandler.play_world_local(SFXHandler.HIT, pl.global_position, -0.15, 1.0, true)
 
-		var norm := (rest[&"normal"] as Vector3).slerp(camera.global_basis.z, 0.5)
-		var point := rest[&"point"] as Vector3
-		_melee_hit(vel, point, norm, colc)
+		var norm := rest_result.normal.slerp(camera.global_basis.z, 0.5)
+		_melee_hit(vel, rest_result.point, norm, colc)
 		return
 
 	# hit objects
 	melee_psqp.collision_mask = 0b0001_0001
-	melee_shape.radius = 0.75
+	melee_shape.radius = 1.0
 	while _melee_test_objects(dss, vel):
 		melee_psqp.exclude = melee_exclude
 		vel = velocity
 
 
 func _melee_test_objects(dss: PhysicsDirectSpaceState3D, vel: Vector3) -> bool:
-	var rest := dss.get_rest_info(melee_psqp)
-	if !rest.is_empty():
-		var cid := rest[&"collider_id"] as int
-		var colc := instance_from_id(cid) as PhysicsBody3D
+	if dss.get_rest_info_into(melee_psqp, rest_result):
+		var colc := instance_from_id(rest_result.collider_id) as PhysicsBody3D
 		melee_exclude.append(colc.get_rid())
 
 		if colc is LevelBody:
 			var dir := global_position.direction_to(colc.global_position) * 16.0
-			var ipos := rest.get(&"position", colc.global_position) as Vector3
+			var ipos := rest_result.point - colc.global_position
 			var dmg := melee_damage.value * (1.0 + Util.hp(velocity.length_squared(), 32.0**2))
 			(colc as LevelBody).take_proj_hit.rpc_id(1, dmg, dir, ipos)
 			# kick through breakable levelbodies
 			if (colc as LevelBody).bodytype == LevelBody.Type.BREAKABLE && (colc as LevelBody).health-dmg <= 0.0:
-				_melee_hit(vel, rest[&"point"] as Vector3, Vector3.ZERO, colc)
+				_melee_hit(vel, rest_result.point, Vector3.ZERO, colc)
 				melee_timer = minf(0.3333, melee_timer + 0.1111)
 				animation_data[ANIM_MELEE] = 1.0 - (melee_timer * 3.0)
 				return true
@@ -511,9 +508,8 @@ func _melee_test_objects(dss: PhysicsDirectSpaceState3D, vel: Vector3) -> bool:
 			var dir := global_position.direction_to(colc.global_position) * melee_damage.value * 4.0
 			(colc as RigidBody3D).apply_central_impulse.rpc(dir + vel*1.2)
 
-		var norm := (rest[&"normal"] as Vector3).slerp(camera.global_basis.z, 0.15)
-		var point := rest[&"point"] as Vector3
-		_melee_hit(vel, point, norm, colc)
+		var norm := rest_result.normal.slerp(camera.global_basis.z, 0.5)
+		_melee_hit(vel, rest_result.point, norm, colc)
 		return true
 	return false
 
@@ -639,12 +635,14 @@ func respawn() -> void:
 @rpc("authority", "call_local", "reliable")
 func enter_spectator() -> void:
 	is_spectator = true
-	visible = false
+	player_model.visible = false
+	nametag.modulate = Color.DIM_GRAY
 	collider.disabled = true
 @rpc("authority", "call_local", "reliable")
 func exit_spectator() -> void:
 	is_spectator = false
-	visible = true
+	player_model.visible = true
+	nametag.modulate = Color.WHITE
 	collider.disabled = false
 	velocity = Vector3.ZERO
 

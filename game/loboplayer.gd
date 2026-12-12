@@ -9,8 +9,9 @@ func set_data(data: Network.PlayerInfo) -> void:
 	var mat := player_model.material as StandardMaterial3D
 	var col := set_material_colors(mat, data.color)
 	
-	($nametag as Label3D).text = data.name
-	($nametag as Label3D).modulate = col
+	nametag = $nametag as Label3D
+	nametag.text = data.name
+	nametag.modulate = col
 	uuid = data.uuid
 	camera = $camera as Camera3D
 	
@@ -21,8 +22,9 @@ func set_data(data: Network.PlayerInfo) -> void:
 func _ready() -> void:
 	Network.add_proj_spawner(proj_spawner)
 
+func _process(_delta: float) -> void: pass
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	move_and_collide(velocity * 0.85 * delta)
 
 

@@ -1003,8 +1003,11 @@ static func register_all_cards() -> void:
 					prqp.collision_mask = World.MASK_WORLD
 					var dss: PhysicsDirectSpaceState3D = ed.player.get_world_3d().direct_space_state
 					prqp.from = ed.player.camera.global_position
-					prqp.to = prqp.from + ed.player.camera.global_basis.z * (-24 * (ed.size + ed.mult))
-					ed.player.global_position = dss.intersect_ray(prqp).get(&"position", prqp.to)
+					prqp.to = prqp.from + ed.player.camera.global_basis.z * (-12 * (ed.size + ed.mult))
+					if dss.intersect_ray_into(prqp, World.RAY_RESULT):
+						ed.player.global_position = World.RAY_RESULT.position
+					else:
+						ed.player.global_position = prqp.to
 			)
 	)
 
@@ -1028,9 +1031,9 @@ static func register_all_cards() -> void:
 			cd.add_spell_cast_effect(&"[Spell] [Field] Spawn an upwards-gravity field", true,
 				func effect(ed:EventHook.EventData) -> void:
 					var trans := Transform3D.IDENTITY
-					var radius := 10.0 * ed.size
+					var radius := 8.0 * ed.size
 					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -(radius + 2.0)
-					FieldHandler.spawn(FieldHandler.REVERSE_GRAV, trans, radius, ed.time * 6.0, ed.mult)
+					FieldHandler.spawn(FieldHandler.REVERSE_GRAV, trans, radius, ed.time * 3.0, ed.mult)
 			)
 	)
 

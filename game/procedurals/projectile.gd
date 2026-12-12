@@ -18,7 +18,7 @@ var strength: float = 1.0
 func _init() -> void:
 	pass
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if !is_multiplayer_authority(): return
 	if proc: proc.process(self, delta)
 	else: kill()
