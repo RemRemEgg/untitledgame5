@@ -428,10 +428,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				var trans := camera.global_transform
 				var radius := 8.0
 				trans.origin = global_position + camera.global_basis.z * -(radius + 4.0)
-				#FieldHandler.spawn(FieldHandler.ELECTRICITY, trans, radius, 10.0, 10.0)
+				FieldHandler.spawn(FieldHandler.ELECTRICITY, trans, radius, 10.0, 10.0)
 				#FieldHandler.spawn(FieldHandler.MINE, trans, radius, 10.0, 1.0)
-				#FieldHandler.spawn(FieldHandler.WIND, trans, radius, 10.0, 1.0)
-				DebugMarker.mark_location(global_position + camera.global_basis.z*-4, Color.DARK_RED, 3.0/60.0, 1.0)
+				#FieldHandler.spawn(FieldHandler., trans, radius, 10.0, 1.0)
+				#DebugMarker.mark_location(global_position + camera.global_basis.z*-4, Color.DARK_RED, 3.0/60.0, 1.0)
 			KEY_E when iek.pressed:
 				var mine := Mine.create(global_position + camera.global_basis.z*-2, 8.0, 10.0)
 				mine.linear_velocity = camera.global_basis.z*-16
@@ -582,8 +582,8 @@ func take_damage(de: DamageEvent) -> void:
 	var armor_damage := minf(de.amount, armor)
 	var overflow := de.amount - armor_damage
 	
-	var avg_dr := ( lerpf(0.0, 0.5, armor / armor_density.value) +
-					lerpf(0.0, 0.5, (armor - armor_damage) / armor_density.value) ) / 2.0
+	var avg_dr := ( lerpf(0.5, 0.0, armor / armor_density.value) +
+					lerpf(0.5, 0.0, (armor - armor_damage) / armor_density.value) ) / 2.0
 	damage_taken = (armor_damage * avg_dr) + overflow
 
 	# armor break & damage

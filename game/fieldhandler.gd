@@ -221,7 +221,10 @@ class FieldData:
 #region resued field functions
 static func dot_effect(field: Field, body: PhysicsBody3D, delta: float) -> void:
 	if body == Game.player:
-		if Util.accumulate_delta([field.delta_buffer], [delta]):
+		field.delta_buffer += delta
+		if field.delta_buffer >= 1.0/8.0:
+			delta = field.delta_buffer
+			field.delta_buffer = 0.0
 			var de := DamageEvent.new(field.strength * delta).set_type(DamageEvent.TYPE_MAGIC).set_dot()
 			Game.player.take_damage(de)
 #endregion

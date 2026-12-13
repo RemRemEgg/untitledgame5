@@ -11,7 +11,7 @@ var load_call: Callable
 
 #region auto setup options
 ## Enables auto setup options
-static var AUTO_SETUP: bool = false
+static var AUTO_SETUP: bool = 0
 ## Game will fullscreen
 static var AUTO_FULLSCREEN: bool = 0
 ## Local instances will connect to eachother
