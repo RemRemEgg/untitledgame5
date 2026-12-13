@@ -3,8 +3,9 @@ render_mode unshaded;
 render_mode cull_disabled, blend_add;
 
 varying vec3 barys;
-uniform vec3 color: source_color = vec3(1.0, 0.0, 0.0);
+instance uniform vec3 color: source_color = vec3(1.0, 0.0, 0.0);
 uniform float alpha = 0.25;
+uniform float cutoff = 0.55;
 
 void vertex() {
 	int index = (VERTEX_ID+2) % 3;
@@ -24,5 +25,5 @@ void vertex() {
 void fragment() {
 	float svcu = max(barys.x, max(barys.y, barys.z));
 	ALBEDO = color;
-	ALPHA = float(svcu < 0.55) * alpha;
+	ALPHA = float(svcu < cutoff) * alpha;
 }

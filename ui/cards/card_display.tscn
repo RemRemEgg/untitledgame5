@@ -182,7 +182,7 @@ data_fill_color = Color(1, 1, 1, 1)
 data_outline_width = 0.5
 axis_offset = 1
 axis_labels = PackedStringArray("", "", "", "", "", "")
-values = PackedFloat64Array(0, 0, 0, 0, 0, 0)
+data_values = PackedFloat64Array(0, 0, 0, 0, 0, 0)
 data_min = -1.0
 data_scale = 1.0
 metadata/_custom_type_script = "uid://b842d5orwjbbc"
@@ -212,7 +212,7 @@ data_fill_color = Color(1, 1, 1, 0)
 data_outline_width = 0.0
 axis_width = 24.0
 axis_labels = PackedStringArray("", "", "", "", "", "")
-values = PackedFloat64Array(0, 0, 0, 0, 0, 0)
+data_values = PackedFloat64Array(0, 0, 0, 0, 0, 0)
 data_scale = 0.001
 metadata/_custom_type_script = "uid://b842d5orwjbbc"
 

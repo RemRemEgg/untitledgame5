@@ -34,7 +34,10 @@ gdscript/warnings/shadowed_variable=2
 gdscript/warnings/shadowed_variable_base_class=2
 gdscript/warnings/shadowed_global_identifier=2
 gdscript/warnings/untyped_declaration=2
+gdscript/warnings/unsafe_property_access=1
+gdscript/warnings/unsafe_method_access=1
 gdscript/warnings/native_method_override=1
+gdscript/warnings/onready_with_cast=0
 
 [display]
 
@@ -466,6 +469,7 @@ limits/packet_peer_stream/max_buffer_po2=32
 [physics]
 
 3d/physics_engine="Jolt Physics"
+common/physics_interpolation=true
 
 [rendering]
 

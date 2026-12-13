@@ -9,7 +9,8 @@ extends CanvasLayer
 @onready var hit_marker: TextureRect = $hit_marker as TextureRect
 @onready var hit_marker_invul: TextureRect = $hit_marker_invul as TextureRect
 
-@onready var spelldraw: SpellDraw = (func()->Node:var sd:=$spell_draw;sd.set_script(SpellDraw);sd.hud=self;return sd).call() as SpellDraw
+# i dont like this
+@onready var spelldraw: SpellDraw = (func()->Node:var sd:=$spell_draw;sd.set_script(SpellDraw);(sd as SpellDraw).hud=self;return sd).call() as SpellDraw
 
 @onready var ptracker: PlayerTracker = (func()->Node:var pt:=$player_tracker;pt.set_script(PlayerTracker);return pt).call() as PlayerTracker
 

@@ -5,6 +5,7 @@ var spider: PackedFloat64Array = [1.0, 1.0, 1.0]
 var cards: Dictionary[Card, int]
 var cast_hook: EventHook = EventHook.new()
 var hold_hook: EventHook = EventHook.new()
+var release_hook: EventHook = EventHook.new()
 
 var charges: float = 0.0
 var hold_duration := 0.0
@@ -28,6 +29,7 @@ func reset_stats() -> void:
 	
 	cast_hook.clear_effects()
 	hold_hook.clear_effects()
+	release_hook.clear_effects()
 
 
 func calculate_stats() -> void:
@@ -79,6 +81,16 @@ func hold(player: Player, delta: float) -> void:
 	ed.delta = delta
 	hold_hook.execute(ed)
 	hold_duration += delta
+
+
+func release(player: Player) -> void:
+	var ed := EventHook.EventData.from_player(player)
+	ed.percent = 1.0 / max_charges.value
+	ed.spell = self
+	ed.mult = power.value_with(player.magic_power)
+	ed.time = time.value_with(player.magic_time)
+	ed.size = size.value_with(player.magic_size)
+	release_hook.execute(ed)
 
 
 func recalc_spider_graph(player: Player) -> void:

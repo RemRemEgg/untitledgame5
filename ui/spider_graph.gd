@@ -20,15 +20,15 @@ extends Control
 @export_range(-1, 100) var data_outline_width: float = 2.0
 
 
-@export_group("Axies")
+@export_group("Axies", "axis_")
 @export_range(3, 100) var axis_count: int = 6
 @export_range(-1, 100) var axis_width: float = 1.0
 @export_range(0, 127) var axis_offset: int = 0
 @export var axis_labels: PackedStringArray
 
 
-@export_group("Data")
-@export var values: PackedFloat64Array
+@export_group("Data", "data_")
+@export var data_values: PackedFloat64Array
 @export var data_min: float = 0.0
 @export var data_max: float = 1.0
 @export_range(0.001, 1) var data_scale: float = 0.9
@@ -66,12 +66,12 @@ func recalculate_graph() -> void:
 	colors[-1] = colors[1] # ^
 	
 	axis_labels.resize(axis_count)
-	values.resize(axis_count)
+	data_values.resize(axis_count)
 	data_points.resize(axis_count+1)
 	data_fill_points.resize(axis_count)
 	for i in data_points.size():
 		var o := i - axis_offset
-		var dist := clampf((values[i%axis_count] - data_min) / (data_max - data_min), 0.0, 1.0)
+		var dist := clampf((data_values[i%axis_count] - data_min) / (data_max - data_min), 0.0, 1.0)
 		data_points[i] = get_vec(o*2) * radius * (0.5 + data_scale*(dist-0.5))
 		if i < data_fill_points.size(): data_fill_points[i] = data_points[i]
 

@@ -82,13 +82,13 @@ func swap_to_player(id: int) -> void:
 		var ico := CardIcon.from_card(card, count)
 		card_list.add_child(ico)
 	
-	player_spider.values = player.spider.slice(0, 3)
+	player_spider.data_values = player.spider.slice(0, 3)
 	player_spider.recalculate_graph()
-	gun_spider.values = player.spider.slice(3, 6)
+	gun_spider.data_values = player.spider.slice(3, 6)
 	gun_spider.recalculate_graph()
-	spell_1_spider.values = player.spider.slice(6, 9)
+	spell_1_spider.data_values = player.spider.slice(6, 9)
 	spell_1_spider.recalculate_graph()
-	spell_2_spider.values = player.spider.slice(9, 12)
+	spell_2_spider.data_values = player.spider.slice(9, 12)
 	spell_2_spider.recalculate_graph()
 	
 	# view all stats

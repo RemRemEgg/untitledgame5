@@ -97,7 +97,7 @@ var max_jumps := Stat.new(&"Jumps", 2, 1)
 ## Default 1
 var max_stamina := Stat.new(&"Stamina", 1.0, 0.0)
 ## Default 24.0
-var armor_density := Stat.new(&"Armor Strength", 24.0, 0.0)
+var armor_density := Stat.new(&"Armor Strength", 30.0, 0.0)
 ## Default 6.0
 var armor_regen := Stat.new(&"Armor Regen", 6.0, 0.0)
 ## Default 0.4
@@ -358,6 +358,12 @@ func update_spells(delta: float) -> void:
 			spell_2.hold(self, delta)
 
 	else:
+		if is_holding_spell:
+			if last_magic == 0:
+				spell_1.release(self)
+			else:
+				spell_2.release(self)
+		
 		is_holding_spell = false
 
 
@@ -423,8 +429,14 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				var radius := 8.0
 				trans.origin = global_position + camera.global_basis.z * -(radius + 4.0)
 				#FieldHandler.spawn(FieldHandler.ELECTRICITY, trans, radius, 10.0, 10.0)
-				FieldHandler.spawn(FieldHandler.MINE, trans, radius, 10.0, 1.0)
+				#FieldHandler.spawn(FieldHandler.MINE, trans, radius, 10.0, 1.0)
 				#FieldHandler.spawn(FieldHandler.WIND, trans, radius, 10.0, 1.0)
+				DebugMarker.mark_location(global_position + camera.global_basis.z*-4, Color.DARK_RED, 3.0/60.0, 1.0)
+			KEY_E when iek.pressed:
+				var mine := Mine.create(global_position + camera.global_basis.z*-2, 8.0, 10.0)
+				mine.linear_velocity = camera.global_basis.z*-16
+				#mine.create_tween().tween_property(mine, ^"position", camera.global_basis.z*-10, 1.0).as_relative().set_trans(Tween.TRANS_CUBIC)
+			
 
 
 func dash() -> void:
@@ -564,7 +576,7 @@ func take_damage(de: DamageEvent) -> void:
 		last_damage_stamp = time_survived
 
 	# calculate dr
-	var dr_mult := lerpf(0.05, 0.25, armor/armor_density.value)
+	var dr_mult := lerpf(0.0, 0.5, armor/armor_density.value)
 	if armor <= 0.0: dr_mult = 1.0
 
 	# armor break & damage

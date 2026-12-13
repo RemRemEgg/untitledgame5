@@ -1,32 +1,32 @@
 [gd_scene format=3 uid="uid://y5vasgecxtxh"]
 
 [ext_resource type="Script" uid="uid://chh2gnebcngni" path="res://game/objects/mine.gd" id="1_v8ayp"]
+[ext_resource type="Material" uid="uid://bgesf51sw86dh" path="res://shaders/world/solid_triplanar_fast.res" id="2_spimy"]
 [ext_resource type="Shader" uid="uid://dx11ib3mbrt2a" path="res://shaders/xrayinline.gdshader" id="3_v8ayp"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_kftyi"]
+render_priority = 0
+shader = ExtResource("3_v8ayp")
+shader_parameter/alpha = 1.0
+shader_parameter/cutoff = 0.85
+
+[sub_resource type="SphereMesh" id="SphereMesh_0cekn"]
+radius = 0.05
+height = 0.1
+radial_segments = 9
+rings = 3
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_t1c1y"]
 render_priority = 0
 shader = ExtResource("3_v8ayp")
-shader_parameter/color = Color(1, 0, 0, 1)
 shader_parameter/alpha = 0.25
+shader_parameter/cutoff = 0.55
 
 [sub_resource type="SphereMesh" id="SphereMesh_kftyi"]
 radius = 1.0
 height = 2.0
 radial_segments = 16
 rings = 12
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_kftyi"]
-render_priority = 0
-shader = ExtResource("3_v8ayp")
-shader_parameter/color = Color(0.67377424, 0.5080197, 0, 1)
-shader_parameter/alpha = 1.0
-
-[sub_resource type="SphereMesh" id="SphereMesh_0cekn"]
-material = SubResource("ShaderMaterial_kftyi")
-radius = 0.05
-height = 0.1
-radial_segments = 7
-rings = 2
 
 [sub_resource type="SphereShape3D" id="SphereShape3D_hhc72"]
 radius = 0.047335565
@@ -42,24 +42,35 @@ properties/2/path = NodePath(".:linear_velocity")
 properties/2/spawn = true
 properties/2/replication_mode = 2
 
-[node name="mine" type="RigidBody3D" unique_id=1239167542]
+[node name="mine" type="RigidBody3D" unique_id=1600056151 node_paths=PackedStringArray("center_mesh", "radius_mesh")]
 collision_layer = 17
 collision_mask = 17
-freeze = true
+axis_lock_angular_x = true
+axis_lock_angular_y = true
+axis_lock_angular_z = true
+mass = 2.0
+gravity_scale = 0.0
 script = ExtResource("1_v8ayp")
+center_mesh = NodePath("center_mesh")
+radius_mesh = NodePath("radius_mesh")
+is_static = false
+material = ExtResource("2_spimy")
 metadata/_custom_type_script = "uid://chh2gnebcngni"
 metadata/_edit_group_ = true
 
-[node name="mine" type="MeshInstance3D" parent="." unique_id=1931980953]
-material_override = SubResource("ShaderMaterial_t1c1y")
-mesh = SubResource("SphereMesh_kftyi")
-
-[node name="center" type="MeshInstance3D" parent="mine" unique_id=1505810268]
+[node name="center_mesh" type="MeshInstance3D" parent="." unique_id=1505810268]
+material_override = SubResource("ShaderMaterial_kftyi")
+cast_shadow = 0
 mesh = SubResource("SphereMesh_0cekn")
+
+[node name="radius_mesh" type="MeshInstance3D" parent="." unique_id=1931980953]
+material_override = SubResource("ShaderMaterial_t1c1y")
+cast_shadow = 0
+mesh = SubResource("SphereMesh_kftyi")
 
 [node name="collider" type="CollisionShape3D" parent="." unique_id=1407021296]
 shape = SubResource("SphereShape3D_hhc72")
 
 [node name="sync" type="MultiplayerSynchronizer" parent="." unique_id=1087935861]
-delta_interval = 3.0
+delta_interval = 0.1
 replication_config = SubResource("SceneReplicationConfig_ail48")

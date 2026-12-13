@@ -186,8 +186,6 @@ func place_room(rooms_arr: Array[PackedScene], r_pos: Vector3, rng: RandomNumber
 	room.random_rotate(rng)
 	levelgeo.add_child(room)
 	room.position = r_pos
-	
-	print(&"wg: children %s"%room.get_child_count())
 
 
 func place_worldbound(pos: Vector3) -> void:
@@ -310,9 +308,15 @@ func get_explosion_direction(origin: Vector3, target_pos: Vector3, radius: float
 	return (dir * radius) / (length + 0.1)
 
 
-func has_line(start: Vector3, end: Vector3, mask: int = MASK_WORLD) -> bool:
+func has_line(start: Vector3, end: Vector3, mask: int = MASK_WORLD, exclude: Array[RID] = []) -> bool:
 	var dss: PhysicsDirectSpaceState3D = get_world_3d().direct_space_state
 	RAY_PRQP.collision_mask = mask
 	RAY_PRQP.from = start
 	RAY_PRQP.to = end
-	return dss.intersect_ray_into(RAY_PRQP, RAY_RESULT)
+	RAY_PRQP.exclude = exclude
+	return !dss.intersect_ray_into(RAY_PRQP, RAY_RESULT)
+
+func get_casted_position(start: Vector3, end: Vector3, padding := 0.0, mask: int = MASK_WORLD, exclude: Array[RID] = []) -> Vector3:
+	if has_line(start, end, mask, exclude):
+		return end
+	return RAY_RESULT.position - start.direction_to(end)*padding

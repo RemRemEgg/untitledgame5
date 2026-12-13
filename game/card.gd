@@ -962,18 +962,18 @@ static func register_all_cards() -> void:
 			)
 	)
 
-	register_card(&"INSK", &"Ironskin", &"",
-		DECK_SPELL, RARITY_EPIC, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], DRAW_ONCE,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 4.0)
-			cd.add_spell_cast_effect(&"[Spell] [Instant] Increased armor density and regen for a short time", true,
-				func effect(ed:EventHook.EventData) -> void:
-					var p := ed.player.armor / ed.player.armor_density.value
-					ed.player.armor_density.mult_temp(ed.time, ed.mult*3.0)
-					ed.player.armor_regen.mult_temp(ed.time, ed.mult*3.0)
-					ed.player.armor = p * ed.player.armor_density.value
-			)
-	)
+	#register_card(&"INSK", &"Ironskin", &"",
+	#	DECK_SPELL, RARITY_EPIC, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], DRAW_ONCE,
+	#	func card(cd:CardData) -> void:
+	#		cd.add(cd.selected_spell.cooldown, 4.0)
+	#		cd.add_spell_cast_effect(&"[Spell] [Instant] Increased armor density and regen for a short time", true,
+	#			func effect(ed:EventHook.EventData) -> void:
+	#				var p := ed.player.armor / ed.player.armor_density.value
+	#				ed.player.armor_density.mult_temp(ed.time, ed.mult*3.0)
+	#				ed.player.armor_regen.mult_temp(ed.time, ed.mult*3.0)
+	#				ed.player.armor = p * ed.player.armor_density.value
+	#		)
+	#)
 
 	#register_card(&"PULT", &"Magipult", &"",
 		#DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
@@ -992,7 +992,7 @@ static func register_all_cards() -> void:
 	register_card(&"WARP", &"Warp", &"woosh!",
 		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
 		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 0.5)
+			cd.add(cd.selected_spell.cooldown, 1.0)
 			cd.add_spell_cast_effect(&"[Spell] [Instant] Teleport forward", true,
 				func effect(ed:EventHook.EventData) -> void:
 					#var vel := ed.player.velocity
@@ -1024,18 +1024,18 @@ static func register_all_cards() -> void:
 			#)
 	#)
 
-	register_card(&"SRGF", &"Super Reverse-Gravity", &"",
-		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
-		func card(cd:CardData) -> void:
-			cd.add(cd.selected_spell.cooldown, 0.25)
-			cd.add_spell_cast_effect(&"[Spell] [Field] Spawn an upwards-gravity field", true,
-				func effect(ed:EventHook.EventData) -> void:
-					var trans := Transform3D.IDENTITY
-					var radius := 8.0 * ed.size
-					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -(radius + 2.0)
-					FieldHandler.spawn(FieldHandler.REVERSE_GRAV, trans, radius, ed.time * 3.0, ed.mult)
-			)
-	)
+	#register_card(&"SRGF", &"Super Reverse-Gravity", &"",
+	#	DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
+	#	func card(cd:CardData) -> void:
+	#		cd.add(cd.selected_spell.cooldown, 0.25)
+	#		cd.add_spell_cast_effect(&"[Spell] [Field] Spawn an upwards-gravity field", true,
+	#			func effect(ed:EventHook.EventData) -> void:
+	#				var trans := Transform3D.IDENTITY
+	#				var radius := 8.0 * ed.size
+	#				trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -(radius + 2.0)
+	#				FieldHandler.spawn(FieldHandler.REVERSE_GRAV, trans, radius, ed.time * 3.0, ed.mult)
+	#		)
+	#)
 
 	register_card(&"STRM", &"Windstorm", &"",
 		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
@@ -1109,13 +1109,22 @@ static func register_all_cards() -> void:
 		DECK_SPELL, RARITY_UNUSUAL, STYLE_BASIC, [-0.2, 0.0, 1.0, 0.0, 0.0, 0.0], null,
 		func card(cd:CardData) -> void:
 			cd.add(cd.selected_spell.cooldown, 0.25)
-			cd.add_spell_cast_effect(&"[Spell] [Field] Spawn an explosive trap", true,
+			cd.add_spell_hold_effect(&"Hold to preview", true,
 				func effect(ed:EventHook.EventData) -> void:
-					var trans := Transform3D.IDENTITY
-					trans.origin = ed.position
-					var radius := 10.0 * ed.size
-					trans.origin = ed.player.global_position + ed.player.camera.global_basis.z * -(radius + 2.0)
-					FieldHandler.spawn(FieldHandler.MINE, trans, radius, ed.time * 15.0, ed.mult)
+					var radius := 8.0 * ed.size
+					var pos := Game.world.get_casted_position(ed.player.camera.global_position,
+						ed.player.camera.global_position + ed.player.camera.global_basis.z*-(radius + 2.0),
+						0.5)
+					DebugMarker.mark_location(pos, Color.DARK_RED, ed.delta*1.5, 1.0)
+			)
+			cd.add_spell_release_effect(&"[Spell] Spawn an explosive trap", true,
+				func effect(ed:EventHook.EventData) -> void:
+					var radius := 8.0 * ed.size
+					var pos := Game.world.get_casted_position(ed.player.camera.global_position,
+						ed.player.camera.global_position + ed.player.camera.global_basis.z*-(radius + 2.0),
+						0.5)
+					#Mine.create(pos, radius, ed.time * 15.0, ed.mult * 48.0, ed.mult * 3.0)
+					Network.mine_sync.rpc(pos, radius, ed.time * 15.0, ed.mult * 48.0, ed.mult * 3.0)
 			)
 	)
 
@@ -1500,6 +1509,13 @@ class CardData:
 		if !desc.is_empty(): add_description(desc, is_good, true)
 		if !selected_spell: return
 		selected_spell.hold_hook.add_effect(n, effect)
+
+
+	func add_spell_release_effect(desc: StringName, is_good: bool, effect: Callable) -> void:
+		use_spell_selection = true
+		if !desc.is_empty(): add_description(desc, is_good, true)
+		if !selected_spell: return
+		selected_spell.release_hook.add_effect(n, effect)
 
 
 class RarityEval:

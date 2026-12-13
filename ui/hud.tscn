@@ -451,4 +451,3 @@ theme_override_styles/panel = SubResource("StyleBoxTexture_1v5rv")
 
 [node name="info" parent="info_holder" unique_id=1711472649 instance=ExtResource("3_546lt")]
 layout_mode = 1
-anchors_preset = 15

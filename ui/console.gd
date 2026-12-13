@@ -11,9 +11,9 @@ var load_call: Callable
 
 #region auto setup options
 ## Enables auto setup options
-static var AUTO_SETUP: bool = true
+static var AUTO_SETUP: bool = false
 ## Game will fullscreen
-static var AUTO_FULLSCREEN: bool = 1
+static var AUTO_FULLSCREEN: bool = 0
 ## Local instances will connect to eachother
 static var AUTO_JOIN: bool = true
 ## Starts the game after clients are connected
@@ -23,7 +23,7 @@ static var CLIENT_DUMMY: bool = true
 #endregion
 
 #region debugging options
-static var DEBUG: bool = false
+static var DEBUG: bool = 0
 static var MAX_CARD_OPTIONS: int = 15
 static var AUTO_INIT_CARD_SELECT: bool = true
 static var AUTO_CARD_SELECT: bool = false

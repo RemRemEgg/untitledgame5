@@ -42,7 +42,7 @@ static func from_card(card: Card, deck: CardDeck) -> CardDisplay:
 		Card.RARITY_EPIC: cdisp.material = OUTLINE_EPIC
 		Card.RARITY_ARTIFACT: cdisp.material = OUTLINE_ARTIFACT
 	
-	cdisp.spider_graph.values = card.spider as PackedFloat64Array
+	cdisp.spider_graph.data_values = card.spider as PackedFloat64Array
 	cdisp.spider_graph.data_outline_color = Card.spider_to_color(card.spider)
 	cdisp.spider_graph.recalculate_graph()
 	

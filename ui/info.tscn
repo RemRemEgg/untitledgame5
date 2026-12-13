@@ -112,7 +112,7 @@ inline_count = 2
 axis_count = 3
 axis_offset = 1
 axis_labels = PackedStringArray("Melee", "Agility", "Defense")
-values = PackedFloat64Array(0.3, 0.9, 0.5)
+data_values = PackedFloat64Array(0, 0, 0)
 data_scale = 1.0
 metadata/_custom_type_script = "uid://b842d5orwjbbc"
 
@@ -143,7 +143,7 @@ snap_labels = true
 inline_count = 2
 axis_count = 3
 axis_labels = PackedStringArray("Quality", "Augments", "Quantity")
-values = PackedFloat64Array(0.15, 0.7, 0.85)
+data_values = PackedFloat64Array(0, 0, 0)
 data_scale = 1.0
 metadata/_custom_type_script = "uid://b842d5orwjbbc"
 
@@ -174,7 +174,7 @@ snap_labels = true
 inline_count = 2
 axis_count = 3
 axis_labels = PackedStringArray("Strength", "Spells", "Casting")
-values = PackedFloat64Array(0.9, 0.2, 0.35)
+data_values = PackedFloat64Array(0, 0, 0)
 data_scale = 1.0
 metadata/_custom_type_script = "uid://b842d5orwjbbc"
 
@@ -206,7 +206,7 @@ snap_labels = true
 inline_count = 2
 axis_count = 3
 axis_labels = PackedStringArray("Strength", "Spells", "Casting")
-values = PackedFloat64Array(0.25, 0.75, 0.5)
+data_values = PackedFloat64Array(0, 0, 0)
 data_scale = 1.0
 metadata/_custom_type_script = "uid://b842d5orwjbbc"
 
