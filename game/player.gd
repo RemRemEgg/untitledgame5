@@ -13,9 +13,10 @@ var player_model: PlayerModel
 const NODEPTH_ALPHA: float = 0.25
 @onready var collider: CollisionShape3D = $collider
 @onready var hud: HUD
-@onready var cards_menu: CardsMenu = $camera/ui3d_container/ui3d_vp/cards_menu
+@onready var cards_menu: CardsMenu = get_node_or_null(^"camera/ui3d_container/ui3d_vp/cards_menu")
 @onready var proj_spawner: MultiplayerSpawner = $proj_spawner
 var nametag: Label3D
+var nametag_color: Color
 @onready var healthbar: Sprite3D = $nametag/healthbar
 @onready var armorbar: Sprite3D = $nametag/armorbar
 @onready var health_gradient := (healthbar.texture as GradientTexture2D).gradient
@@ -46,7 +47,7 @@ func set_data(data: Network.PlayerInfo) -> void:
 	player_model = $player_model as PlayerModel
 
 	var mat := player_model.material as StandardMaterial3D
-	set_material_colors(mat, data.color)
+	nametag_color = set_material_colors(mat, data.color)
 	
 	nametag = $nametag as Label3D
 	nametag.visible = false
@@ -328,8 +329,9 @@ func spectator_process(delta: float) -> void:
 	var input_dir := Input.get_vector(&"left", &"right", &"forward", &"backward")
 	var h_dir := (transform.basis * Vector3(input_dir.x, 0, input_dir.y)).normalized()
 	var v_dir := Input.get_axis(&"slide", &"jump")
-
-	global_position += Vector3(h_dir.x, v_dir, h_dir.z) * delta * (96.0 if Input.is_action_pressed(&"dash") else 32.0)
+	velocity += Vector3(h_dir.x, v_dir, h_dir.z) * delta * 256.0
+	velocity /= 512.0 ** (delta * 2.0)
+	global_position += velocity * delta * (3.0 if Input.is_action_pressed(&"dash") else 1.5)
 
 
 func update_spells(delta: float) -> void:
@@ -654,6 +656,7 @@ func enter_spectator() -> void:
 	is_spectator = true
 	player_model.visible = false
 	nametag.modulate = Color.WEB_GRAY
+	nametag.scale = Vector3.ONE * 0.5
 	healthbar.visible = false
 	armorbar.visible = false
 	collider.disabled = true
@@ -661,7 +664,8 @@ func enter_spectator() -> void:
 func exit_spectator() -> void:
 	is_spectator = false
 	player_model.visible = true
-	nametag.modulate = Color.WHITE
+	nametag.modulate = nametag_color
+	nametag.scale = Vector3.ONE
 	healthbar.visible = true
 	armorbar.visible = true
 	collider.disabled = false

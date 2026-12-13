@@ -4,6 +4,8 @@
 - Latejoin / leaving during game
 - Add card reload command
 - Console command updates
+- [Levelbodies are immortal for clients; name desync]
+- >LevelCollider system, backport
 - [Explosions dont hurt levelbodies]
 - [LOS checks for AOE]
 - [Fields (like mines) dont sync state (maybe fixed)]
@@ -36,7 +38,6 @@
 ## Spells & Magic
 - Heal to DOT
 - More self harm/masochist spells
-- >Held spells
 - **spells need more visuals**
 - split potency into strength, duration, size
 - Utrakill coin "field" (lvlb)
@@ -72,6 +73,7 @@
 - Effect visuals
 - Projectile visuals
 - levelbodies scale health by round
+- traps (spike orbs) 
 
 
 ## UI/UX

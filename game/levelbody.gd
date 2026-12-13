@@ -79,7 +79,7 @@ func _ready() -> void:
 			remove_child(sync)
 			sync.queue_free()
 		
-		var mo := get_node(^"mesh") as MeshInstance3D
+		var mo := get_node_or_null(^"mesh") as MeshInstance3D
 		if mo: mo.position = Vector3(randf(), randf(), randf())*0.003
 
 

@@ -7,11 +7,11 @@ func set_data(data: Network.PlayerInfo) -> void:
 	player_model = $player_model as PlayerModel
 	
 	var mat := player_model.material as StandardMaterial3D
-	var col := set_material_colors(mat, data.color)
+	nametag_color = set_material_colors(mat, data.color)
 	
 	nametag = $nametag as Label3D
 	nametag.text = data.name
-	nametag.modulate = col
+	nametag.modulate = nametag_color
 	uuid = data.uuid
 	camera = $camera as Camera3D
 	

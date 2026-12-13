@@ -21,7 +21,7 @@ static func mark_location(pos: Vector3, color: Color = Color.AQUA, duration: flo
 var time: float = 0.0
 
 func _init(pos: Vector3, color: Color, duration: float) -> void:
-	global_position = pos
+	position = pos
 	time = duration
 	mesh = MESH
 	var sm := StandardMaterial3D.new()

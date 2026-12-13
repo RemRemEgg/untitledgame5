@@ -72,5 +72,4 @@ mesh = SubResource("SphereMesh_kftyi")
 shape = SubResource("SphereShape3D_hhc72")
 
 [node name="sync" type="MultiplayerSynchronizer" parent="." unique_id=1087935861]
-delta_interval = 0.1
 replication_config = SubResource("SceneReplicationConfig_ail48")

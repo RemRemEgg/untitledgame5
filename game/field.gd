@@ -9,7 +9,7 @@ var radius: float = 1.0
 var visuals: Array[Node3D]
 var delta_buffer := 0.0
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	visuals.assign(visuals.filter(func(v:Variant) -> bool: return v && is_instance_valid(v)))
 	
 	if data.idle_effect:

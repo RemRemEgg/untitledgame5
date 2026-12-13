@@ -356,10 +356,10 @@ static func register_all_cards() -> void:
 	register_card(&"STGN", &"Shotgun", &"1) Point 2) Click",
 		DECK_INIT, RARITY_UNUSUAL, STYLE_BASIC, [0.0, 0.0, 0.0, 0.5, 1.0, 0.0], null,
 		func card(cd:CardData) -> void:
-			cd.mult(cd.proj.damage, 1.2, false)
-			cd.mult(cd.gun.inaccuracy, 2.5, false)
+			cd.mult(cd.proj.damage, 1.25, false)
+			cd.mult(cd.gun.inaccuracy, 1.5, false)
 			cd.add(cd.gun.fire_rate, -10.0, false)
-			cd.add(cd.gun.inaccuracy, 3.0, false)
+			cd.add(cd.gun.inaccuracy, 5.0, false)
 			cd.add(cd.gun.clip_size, -8, false)
 			cd.add(cd.gun.pellets, 6, false)
 			cd.add(cd.gun.reload_time, 1.0, false)
@@ -1124,7 +1124,7 @@ static func register_all_cards() -> void:
 						ed.player.camera.global_position + ed.player.camera.global_basis.z*-(radius + 2.0),
 						0.5)
 					#Mine.create(pos, radius, ed.time * 15.0, ed.mult * 48.0, ed.mult * 3.0)
-					Network.mine_sync.rpc(pos, radius, ed.time * 15.0, ed.mult * 38.0, ed.mult * 4.0)
+					Network.spawn_synced_mine(pos, radius, ed.time * 15.0, ed.mult * 38.0, ed.mult * 4.0)
 			)
 	)
 

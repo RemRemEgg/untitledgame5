@@ -425,9 +425,12 @@ func vfx_sync(effect_id: int, pos: Vector3, data: Array) -> void:
 func field_sync(field_id: int, trans: Transform3D, scale: float, duration: float, strength: float) -> void:
 	FieldHandler.spawn_local(field_id, trans, scale, duration, strength)
 
+
+func spawn_synced_mine(pos: Vector3, radius: float, duration: float, damage := 64.0, knockback := 3.0) -> void:
+	_mine_sync(randi(), pos, radius, duration, damage, knockback)
 @rpc("any_peer", "call_local", "reliable")
-func mine_sync(pos: Vector3, radius: float, duration: float, damage := 64.0, knockback := 3.0) -> void:
-	Mine.create(pos, radius, duration, damage, knockback)
+func _mine_sync(obj_id: int, pos: Vector3, radius: float, duration: float, damage: float, knockback: float) -> void:
+	Mine.create(pos, radius, duration, damage, knockback).name = str(obj_id)
 
 #endregion
 
