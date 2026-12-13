@@ -21,8 +21,8 @@ var knockback := 0.0
 var time_left := 10.0
 var startup_timer := 0.0
 const TRIGGER_DELAY := 0.25
-const STARTUP_DELAY := 0.35
-const EXPAND_DELAY := 0.4
+const STARTUP_DELAY := 0.25
+const EXPAND_DELAY := 0.6
 
 func _ready() -> void:
 	radius_mesh.scale *= 0.08
@@ -57,7 +57,7 @@ func _physics_process(delta: float) -> void:
 func player_triggered() -> void: time_left = TRIGGER_DELAY
 
 func _integrate_forces(state: PhysicsDirectBodyState3D) -> void:
-	state.linear_velocity *= 0.99
+	state.linear_velocity *= 0.995
 
 var _radius := 1.0
 func set_radius(radius: float) -> void:

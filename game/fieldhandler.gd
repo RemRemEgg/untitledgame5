@@ -72,7 +72,7 @@ static func load_all_fields() -> void:
 					if body is Player:
 						(body as Player).velocity += dir * -48 * delta
 					if body is LevelBody:
-						body.apply_central_force(dir * 25600.0)
+						body.apply_central_force(dir * -4800.0)
 			
 			ACCELERATE:
 				var fdata := load_field(&"accelerate", i)

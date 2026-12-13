@@ -383,7 +383,7 @@ static func register_all_cards() -> void:
 			cd.add(cd.gun.b_speed, 700, false)
 			cd.mult(cd.gun.inaccuracy, 0.25, false)
 			cd.add(cd.gun.clip_size, -7, false)
-			cd.add(cd.gun.reload_time, 2.5, false)
+			cd.add(cd.gun.reload_time, 2.0, false)
 	)
 	register_card(&"HICL", &"Hicaliber Handcannon", &"Hoist the sails!",
 		DECK_INIT, RARITY_RARE, STYLE_BASIC, [0.0, 0.0, 0.0, 1.0, 0.2, 0.0], null,
@@ -1124,7 +1124,7 @@ static func register_all_cards() -> void:
 						ed.player.camera.global_position + ed.player.camera.global_basis.z*-(radius + 2.0),
 						0.5)
 					#Mine.create(pos, radius, ed.time * 15.0, ed.mult * 48.0, ed.mult * 3.0)
-					Network.mine_sync.rpc(pos, radius, ed.time * 15.0, ed.mult * 48.0, ed.mult * 3.0)
+					Network.mine_sync.rpc(pos, radius, ed.time * 15.0, ed.mult * 38.0, ed.mult * 4.0)
 			)
 	)
 
@@ -1280,7 +1280,7 @@ static func register_all_cards() -> void:
 	register_card(&"OEDG", &"On Edge", &"",
 		DECK_PLAYER, RARITY_COMMON, STYLE_BASIC, [0.0, 0.0, 1.0, 0.0, 0.0, 0.7], null,
 		func card(cd:CardData) -> void:
-			cd.add(cd.player.accel, 1.5)
+			cd.add(cd.player.accel, 15)
 			cd.add(cd.gun.reload_time, -0.15)
 	)
 
@@ -1295,8 +1295,8 @@ static func register_all_cards() -> void:
 	register_card(&"HYPL", &"Hyperlight", &"",
 		DECK_GUN, RARITY_COMMON, STYLE_BASIC, [0.0, 0.0, 0.0, -0.5, 0.75, 1.0], DRAW_ONCE,
 		func card(cd:CardData) -> void:
-			cd.add(cd.player.armor_regen, 6.0)
-			cd.add(cd.player.speed, 3)
+			cd.add(cd.player.armor_regen, 3.0)
+			cd.add(cd.player.speed, 4)
 	)
 
 	register_card(&"TANK", &"Tank", &"",

@@ -46,7 +46,7 @@ func _ready() -> void:
 	AUTO_CARD_SELECT = AUTO_CARD_SELECT && DEBUG
 	AUTO_LEVEL_LOAD = AUTO_LEVEL_LOAD && DEBUG
 	
-	self.print(&"Boot 3DR V.0.1.1")
+	self.print(&"Boot 3DR V.0.1.2")
 
 
 func _process(_delta: float) -> void:

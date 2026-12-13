@@ -653,13 +653,17 @@ func respawn() -> void:
 func enter_spectator() -> void:
 	is_spectator = true
 	player_model.visible = false
-	nametag.modulate = Color.DIM_GRAY
+	nametag.modulate = Color.WEB_GRAY
+	healthbar.visible = false
+	armorbar.visible = false
 	collider.disabled = true
 @rpc("authority", "call_local", "reliable")
 func exit_spectator() -> void:
 	is_spectator = false
 	player_model.visible = true
 	nametag.modulate = Color.WHITE
+	healthbar.visible = true
+	armorbar.visible = true
 	collider.disabled = false
 	velocity = Vector3.ZERO
 
