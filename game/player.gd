@@ -436,7 +436,10 @@ func _unhandled_key_input(event: InputEvent) -> void:
 				var mine := Mine.create(global_position + camera.global_basis.z*-2, 8.0, 10.0)
 				mine.linear_velocity = camera.global_basis.z*-16
 				#mine.create_tween().tween_property(mine, ^"position", camera.global_basis.z*-10, 1.0).as_relative().set_trans(Tween.TRANS_CUBIC)
-			
+			KEY_D when iek.pressed:
+				var de := DamageEvent.new(10.0)
+				take_damage(de)
+				hud.add_chat_message("health: %5.1f armor: %5.1f" % [health, armor])
 
 
 func dash() -> void:
@@ -574,23 +577,25 @@ func take_damage(de: DamageEvent) -> void:
 	if de.source_entity:
 		last_damage_uuid = de.source_uuid
 		last_damage_stamp = time_survived
-
-	# calculate dr
-	var dr_mult := lerpf(0.0, 0.5, armor/armor_density.value)
-	if armor <= 0.0: dr_mult = 1.0
+	
+	var damage_taken := 0.0
+	var armor_damage := minf(de.amount, armor)
+	var overflow := de.amount - armor_damage
+	
+	var avg_dr := ( lerpf(0.0, 0.5, armor / armor_density.value) +
+					lerpf(0.0, 0.5, (armor - armor_damage) / armor_density.value) ) / 2.0
+	damage_taken = (armor_damage * avg_dr) + overflow
 
 	# armor break & damage
-	var armor_broke := armor > 0.0 && armor-de.amount <= 0.0
-	armor = maxf(armor - de.amount, 0.0)
+	var armor_broke := armor > 0.0 && armor-armor_damage <= 0.0
+	armor = maxf(armor - armor_damage, 0.0)
 	if armor_broke:
 		ed = EventHook.EventData.from_player(self)
 		ed.damage = de
 		armor_break_hook.execute(ed)
 
-	# armor dr & health damage
-	de.amount *= dr_mult
-	health -= de.amount
-	armor_regen_delay = 3.5
+	health -= damage_taken
+	armor_regen_delay = 3.0
 
 	VFXHandler.spawn(VFXHandler.PLAYER_DUST, global_position, [uuid])
 	SFXHandler.play_user(SFXHandler.HURT, -10.0 if de.is_dot else -0.5)
