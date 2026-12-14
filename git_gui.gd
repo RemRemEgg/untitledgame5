@@ -81,5 +81,6 @@ func clear_changes() -> void:
 
 func switch_branch(id: StringName) -> void:
 	run_cmd("git checkout %s" % id)
+	run_cmd("git pull")
 	print_rich("[color=green]Current branch:[/color]")
 	run_cmd("git branch --show-current")
