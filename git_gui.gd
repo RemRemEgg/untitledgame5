@@ -75,7 +75,7 @@ func pull() -> void:
 
 
 func clear_changes() -> void:
-	run_cmd("git restore -f .")
+	run_cmd("git restore .")
 	print_rich("[color=red]Local changes wiped[/color]")
 
 
