@@ -57,30 +57,47 @@ func _on_item_pressed(id: int) -> void:
 		await EditorInterface.get_base_control().get_tree().create_timer(0.1).timeout
 	thread.wait_to_finish()
 
+class CmdReturn:
+	var code: int
+	var output: Array[String]
 
-func run_cmd(...args: Array) -> void:
-	var output: Array
-	for arg:Variant in args:
-		OS.execute("CMD.exe", ["/C", arg], output, true, false)
-		print("".join(output))
+func run_cmd(cmd: String, print_output := true) -> CmdReturn:
+	var ret := CmdReturn.new()
+	ret.code = OS.execute("CMD.exe", ["/C", cmd], ret.output, true, false)
+	if print_output: print("\n".join(ret.output).strip_edges())
+	return ret
 
 
 func status() -> void:
-	run_cmd("git status")
+	var line0 := run_cmd("git status").output[0]
+	line0 = line0.substr(0, line0.find("\n"))
+	var branch := line0.substr(line0.rfind(" "))
+	print_rich("[color=green]Current branch:%s[/color]" % branch)
 
 
-func pull() -> void:
-	run_cmd("git pull")
-	status()
+func pull() -> bool:
+	var error := run_cmd("git pull").code
+	if !error:
+		status()
+		print_rich("[color=green]Pull finished[/color]")
+	else:
+		print_rich("[color=red]Failed to pull (%s)[/color]" % error)
+	return !error
 
 
-func clear_changes() -> void:
-	run_cmd("git restore .")
-	print_rich("[color=red]Local changes wiped[/color]")
+func clear_changes() -> bool:
+	var error := run_cmd("git restore .").code
+	if !error:
+		print_rich("[color=orange]Local changes wiped[/color]")
+	else:
+		print_rich("[color=red]Failed to wipe (%s)[/color]" % error)
+	return !error
 
 
 func switch_branch(id: StringName) -> void:
-	run_cmd("git checkout %s" % id)
-	run_cmd("git pull")
-	print_rich("[color=green]Current branch:[/color]")
-	run_cmd("git branch --show-current")
+	var error := run_cmd("git checkout %s" % id).code
+	if !error:
+		if pull():
+			print_rich("[color=green]Branch switched: %s[/color]" % id)
+	else:
+		print_rich("[color=red]Failed to checkout; Clear local changes first.[/color]")
