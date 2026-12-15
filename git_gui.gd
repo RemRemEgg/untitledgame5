@@ -79,7 +79,7 @@ func pull() -> bool:
 	var error := run_cmd("git pull").code
 	if !error:
 		status()
-		print_rich("[color=green]Pull finished[/color]")
+		print_rich("[color=green]Pull finished; [b]Remember to refresh files[/b][/color]")
 	else:
 		print_rich("[color=red]Failed to pull (%s)[/color]" % error)
 	return !error
@@ -88,7 +88,7 @@ func pull() -> bool:
 func clear_changes() -> bool:
 	var error := run_cmd("git restore .").code
 	if !error:
-		print_rich("[color=orange]Local changes wiped[/color]")
+		print_rich("[color=orange]Local changes wiped; [b]Remember to refresh files[/b][/color]")
 	else:
 		print_rich("[color=red]Failed to wipe (%s)[/color]" % error)
 	return !error
