@@ -1,5 +1,5 @@
 @tool
-@icon("res://textures/editor/levelbody.svg")
+#@icon("res://textures/editor/levelbody.svg")
 class_name LevelBody
 extends RigidBody3D
 

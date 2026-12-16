@@ -181,7 +181,7 @@ func load_levelgeo(sseed: int) -> void:
 
 
 func place_room(rooms_arr: Array[PackedScene], r_pos: Vector3, rng: RandomNumberGenerator) -> void:
-	var room := rooms_arr[rng.randi_range(0, rooms_arr.size()-1)].instantiate() as Room
+	var room := rooms_arr[(rng.randi()*0+6) % rooms_arr.size()].instantiate() as Room
 	room.name = &"room%d+_%+d_%+d" % [r_pos.x,r_pos.y,r_pos.z]
 	room.random_rotate(rng)
 	levelgeo.add_child(room)

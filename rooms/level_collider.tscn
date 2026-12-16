@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://weopgo4wsh2t"]
+
+[ext_resource type="Script" uid="uid://cysxxy6mejhg2" path="res://rooms/level_collider.gd" id="1_vd8x1"]
+[ext_resource type="Material" uid="uid://bgesf51sw86dh" path="res://shaders/world/solid_triplanar_fast.res" id="2_1oo36"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_542cw"]
+
+[node name="LevelCollider" type="CollisionShape3D" unique_id=321254054 node_paths=PackedStringArray("mesh_inst")]
+script = ExtResource("1_vd8x1")
+mesh_inst = NodePath("MeshInstance")
+metadata/_custom_type_script = "uid://cysxxy6mejhg2"
+
+[node name="MeshInstance" type="MeshInstance3D" parent="." unique_id=1480126899]
+process_mode = 4
+material_override = ExtResource("2_1oo36")
+mesh = SubResource("BoxMesh_542cw")
