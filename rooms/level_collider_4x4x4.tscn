@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://bxco70mtwidjq"]
+
+[ext_resource type="PackedScene" uid="uid://weopgo4wsh2t" path="res://rooms/level_collider.tscn" id="1_3xjp2"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1oo36"]
+size = Vector3(4, 4, 4)
+
+[sub_resource type="BoxMesh" id="BoxMesh_xm7gq"]
+size = Vector3(4, 4, 4)
+
+[node name="LevelCollider" unique_id=321254054 instance=ExtResource("1_3xjp2")]
+shape = SubResource("BoxShape3D_1oo36")
+mesh = SubResource("BoxMesh_xm7gq")
+
+[node name="MeshInstance" parent="." index="0" unique_id=1480126899]
+mesh = SubResource("BoxMesh_xm7gq")

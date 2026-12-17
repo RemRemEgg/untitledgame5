@@ -1,12 +1,11 @@
 @warning_ignore("missing_tool")
-class_name SDBox
-extends LevelBody
+class_name SDBox extends LevelBody
 
 var origin: Vector3
 var target: Vector3
 
 func _ready() -> void:
-	super()
+	#super()
 	Game.world.reset_sd.connect(_reset)
 
 

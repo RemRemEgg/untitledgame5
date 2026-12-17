@@ -293,16 +293,20 @@ func _physics_process(delta: float) -> void:
 	# collisions
 	for col_idx in get_slide_collision_count():
 		var col := get_slide_collision(col_idx)
-
-		# push objects
-		var colc := col.get_collider()
-		if colc is RigidBody3D:
-			if (colc is LevelBody && (colc as LevelBody).is_harmful) && bounds_ignore <= 0.0:
+		
+		var shape := col.get_collider_shape()
+		if shape is LevelCollider:
+			var lc := shape as LevelCollider
+			if lc.is_harmful && bounds_ignore <= 0.0:
 				take_damage(DamageEvent.new(maxf(max_health.value * 0.2, health * 0.5), col.get_normal() * 24.0, DamageEvent.TYPE_BORDER))
 				bounds_ignore = 0.1
-			if (colc as RigidBody3D).freeze: continue
+		
+		
+		# push objects
+		var colc := col.get_collider()
+		if colc is LevelBody:
 			var impact := -col.get_normal() * pvel.length()
-			(colc as RigidBody3D).apply_central_impulse.rpc(impact * 0.5)
+			(colc as LevelBody).apply_central_impulse.rpc(impact * 0.5)
 
 		# push players
 		if colc is Player:
@@ -508,22 +512,36 @@ func _melee_test_objects(dss: PhysicsDirectSpaceState3D, vel: Vector3) -> bool:
 	if dss.get_rest_info_into(melee_psqp, rest_result):
 		var colc := instance_from_id(rest_result.collider_id) as PhysicsBody3D
 		melee_exclude.append(colc.get_rid())
-
-		if colc is LevelBody:
-			var dir := global_position.direction_to(colc.global_position) * 16.0
-			var ipos := rest_result.point - colc.global_position
-			var dmg := melee_damage.value * (1.0 + Util.hp(velocity.length_squared(), 32.0**2))
-			(colc as LevelBody).take_proj_hit.rpc_id(1, dmg, dir, ipos)
-			# kick through breakable levelbodies
-			if (colc as LevelBody).bodytype == LevelBody.Type.BREAKABLE && (colc as LevelBody).health-dmg <= 0.0:
-				_melee_hit(vel, rest_result.point, Vector3.ZERO, colc)
-				melee_timer = minf(0.3333, melee_timer + 0.1111)
-				animation_data[ANIM_MELEE] = 1.0 - (melee_timer * 3.0)
-				return true
-
-		elif colc is RigidBody3D:
+		
+		if colc is RigidBody3D:
 			var dir := global_position.direction_to(colc.global_position) * melee_damage.value * 4.0
-			(colc as RigidBody3D).apply_central_impulse.rpc(dir + vel*1.2)
+			(colc as RigidBody3D).apply_central_impulse(dir + vel*1.2)
+		
+		
+		var sownr := colc.shape_owner_get_owner(colc.shape_find_owner(rest_result.collider_shape))
+		if sownr is LevelCollider:
+			var lvlc := sownr as LevelCollider
+			lvlc.get_kicked(melee_damage.value)
+		
+		
+		
+		#if colc is LevelBody:
+		#	var dir := global_position.direction_to(colc.global_position) * 16.0
+		#	var ipos := rest_result.point - colc.global_position
+		#	var dmg := melee_damage.value * (1.0 + Util.hp(velocity.length_squared(), 32.0**2))
+		#	(colc as LevelBody).take_proj_hit.rpc_id(1, dmg, dir, ipos)
+		#	# kick through breakable levelbodies
+		#	if (colc as LevelBody).bodytype == LevelBody.Type.BREAKABLE && (colc as LevelBody).health-dmg <= 0.0:
+		#		_melee_hit(vel, rest_result.point, Vector3.ZERO, colc)
+		#		melee_timer = minf(0.3333, melee_timer + 0.1111)
+		#		animation_data[ANIM_MELEE] = 1.0 - (melee_timer * 3.0)
+		#		return true
+#
+		#elif colc is RigidBody3D:
+		#	var dir := global_position.direction_to(colc.global_position) * melee_damage.value * 4.0
+		#	(colc as RigidBody3D).apply_central_impulse.rpc(dir + vel*1.2)
+		
+		
 
 		var norm := rest_result.normal.slerp(camera.global_basis.z, 0.5)
 		_melee_hit(vel, rest_result.point, norm, colc)

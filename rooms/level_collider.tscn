@@ -7,6 +7,7 @@
 
 [node name="LevelCollider" type="CollisionShape3D" unique_id=321254054 node_paths=PackedStringArray("mesh_inst")]
 script = ExtResource("1_vd8x1")
+material = ExtResource("2_1oo36")
 mesh_inst = NodePath("MeshInstance")
 metadata/_custom_type_script = "uid://cysxxy6mejhg2"
 

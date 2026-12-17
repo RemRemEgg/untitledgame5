@@ -4,9 +4,6 @@
 [ext_resource type="Shader" uid="uid://b3moxqeqah5b5" path="res://shaders/world/solid_triplanar_fast.gdshader" id="2_quicn"]
 [ext_resource type="Texture2D" uid="uid://o6uolq8s7wlq" path="res://textures/3d/prototype_harmful.png" id="3_8olbw"]
 
-[sub_resource type="BoxMesh" id="BoxMesh_pyo22"]
-size = Vector3(48, 48, 48)
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_g4a3c"]
 render_priority = 0
 shader = ExtResource("2_quicn")
@@ -18,6 +15,9 @@ shader_parameter/metal = 0.0
 shader_parameter/emission = Color(0, 0, 0, 1)
 shader_parameter/scale = Vector3(0.25, 0.25, 0.25)
 shader_parameter/offset = Vector3(0, 0, 0)
+
+[sub_resource type="BoxMesh" id="BoxMesh_pyo22"]
+size = Vector3(48, 48, 48)
 
 [sub_resource type="BoxShape3D" id="BoxShape3D_l2xtu"]
 size = Vector3(48, 48, 48)
@@ -32,13 +32,10 @@ properties/1/replication_mode = 2
 
 [node name="levelbody" type="RigidBody3D" unique_id=1096154872]
 collision_layer = 17
+collision_mask = 17
 freeze = true
 script = ExtResource("1_l2xtu")
-health = 67.0
-mesh = SubResource("BoxMesh_pyo22")
-is_harmful = true
 material = SubResource("ShaderMaterial_g4a3c")
-shape = SubResource("BoxShape3D_l2xtu")
 metadata/_custom_type_script = "uid://co62g75qamun2"
 metadata/_edit_group_ = true
 

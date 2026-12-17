@@ -452,10 +452,10 @@ func spawn_levelbody(pos: Vector3, type: LevelBody.Type, is_static: bool = false
 	Game.world.levelgeo.add_child(lvlb)
 	lvlb.global_position = pos
 	lvlb.bodytype = type
-	lvlb.shape = BoxShape3D.new()
-	lvlb.is_static = is_static
-	lvlb.update_display()
-	lvlb.update_bodytype()
+	#lvlb.shape = BoxShape3D.new()
+	#lvlb.is_static = is_static
+	#lvlb.update_display()
+	#lvlb.update_bodytype()
 
 
 @rpc("any_peer", "call_local", "reliable")

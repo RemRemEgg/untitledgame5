@@ -8,14 +8,17 @@ const MATERIAL_STPF := preload("res://shaders/world/solid_triplanar_fast.res")
 @export var mesh: Mesh:
 	set(v):
 		mesh = v
-		mesh_inst.mesh = mesh
+		if mesh_inst: mesh_inst.mesh = mesh
 @export var material: Material:
 	set(v):
 		material = v
-		mesh_inst.material_override = material
+		if mesh_inst: mesh_inst.material_override = material
 
 
 @export var breakable: bool = false
+@export var health: float = 2.0
+@export var is_harmful: bool = false
+@export var damage: float = 40.0
 
 
 @export_tool_button("Update Mesh", "ToolTriangle") var auto_update_mesh_btn: Callable = auto_update_mesh
@@ -80,26 +83,47 @@ func _ready() -> void:
 		material = material.duplicate() as Material
 		(material as ShaderMaterial).set_shader_parameter(&"modulo", Color.from_hsv(randf(), randf_range(0.5, 1.0)**0.5, randf_range(0.5, 1.0)**0.5))
 	
+	mesh_inst.mesh = mesh
+	mesh_inst.material_override = material
 
 func replace_with_packed() -> void:
 	var root := EditorInterface.get_edited_scene_root()
 	var is_direct_node := scene_file_path.is_empty()
-	if !is_direct_node: return
+	if !is_direct_node || !owner: return
 	
 	var idx := get_index()
 	var parent := get_parent()
 	Util.remove_and_free(self)
 	
+	# not preload since it wont update when scene updates
 	var scene := (load("res://rooms/level_collider.tscn") as PackedScene).instantiate() as LevelCollider
 	scene.name = name
 	parent.add_child(scene)
 	parent.move_child(scene, idx)
 	scene.owner = root
 	
-	print("pre %s %s %s" % [scene.mesh, scene.mesh_inst, scene.mesh_inst.mesh])
 	scene.shape = BoxShape3D.new()
 	scene.update_mesh(true)
 	scene.auto_update_mesh()
 	scene.snap_to_grid()
 	scene.material = MATERIAL_STPF
-	print("post %s %s %s" % [scene.mesh, scene.mesh_inst, scene.mesh_inst.mesh])
+
+
+
+func get_kicked(amount: float) -> void:
+	if !breakable: return
+	health -= amount
+	if health > 0.0: return
+	get_completely_destroyed()
+
+
+func get_completely_destroyed(explodinated := true) -> void:
+	var global_trans := global_transform
+	Util.remove_and_free(self)
+	if !explodinated: return
+	var vfx_size := Vector3.ONE
+	var vfx_amount := 10
+	if mesh is BoxMesh:
+		vfx_size = (mesh as BoxMesh).size
+		vfx_amount += ceili((mesh as BoxMesh).size.dot(Vector3.ONE))
+	VFXHandler.spawn_local(VFXHandler.BLOCK_BREAK, global_trans.origin, [global_trans.basis, vfx_size, vfx_amount])
